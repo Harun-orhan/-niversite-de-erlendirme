@@ -1,0 +1,425 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verifiedUser() {
+      return request.auth != null
+             && request.auth.token.email is string
+             && request.auth.token.email_verified == true;
+    }
+
+    function emailUser() {
+      return request.auth != null && request.auth.token.email is string;
+    }
+
+    function emailHash() {
+      return hashing.sha256(request.auth.token.email).toHexString().lower();
+    }
+
+    function configPath() {
+      return /databases/$(database)/documents/systemConfig/transcriptUploads;
+    }
+
+    function uploadsEnabled() {
+      return !exists(configPath()) || get(configPath()).data.get('enabled', true) == true;
+    }
+
+    function monthlyLimit() {
+      return exists(configPath())
+             ? get(configPath()).data.get('monthlyLimit', 2000)
+             : 2000;
+    }
+
+    function guardPath(hash) {
+      return /databases/$(database)/documents/transcriptUploadGuards/$(hash);
+    }
+
+    function requestPath(hash) {
+      return /databases/$(database)/documents/courseCorrectionRequests/$(hash);
+    }
+
+    function counterPath() {
+      return /databases/$(database)/documents/transcriptUploadCounters/current;
+    }
+
+    function studentVerificationPath() {
+      return /databases/$(database)/documents/studentVerificationDocuments/$(emailHash());
+    }
+
+    function hasStudentEvidence() {
+      return exists(studentVerificationPath()) || exists(requestPath(emailHash()));
+    }
+
+    function expectedCourseKey(data) {
+      return hashing.sha256((
+        data.university + '|' + data.department + '|' + data.courseCode + '|' +
+        data.courseTitle + '|' + data.instructor + '|' + data.term
+      )).toHexString().lower();
+    }
+
+    function expectedReviewId(data) {
+      return hashing.sha256((request.auth.uid + '|' + data.courseKey))
+        .toHexString().lower();
+    }
+
+    function expectedUniversityKey(data) {
+      return hashing.sha256(data.university).toHexString().lower();
+    }
+
+    function expectedUniversityReviewId(data) {
+      return hashing.sha256((request.auth.uid + '|' + data.universityKey))
+        .toHexString().lower();
+    }
+
+    function expectedCorrectionCourseKey(data) {
+      return hashing.sha256((
+        data.university + '|' + data.department + '|' + data.courseCode + '|' +
+        data.courseTitle + '|' + data.actualInstructor + '|' +
+        data.academicYear + '|' + data.semester
+      )).toHexString().lower();
+    }
+
+    function expectedBaseCourseKey(data) {
+      return hashing.sha256((
+        data.university + '|' + data.department + '|' + data.courseCode + '|' +
+        data.courseTitle
+      )).toHexString().lower();
+    }
+
+    function expectedCorrectionId(data) {
+      return hashing.sha256((request.auth.token.email + '|' + data.courseKey))
+        .toHexString().lower();
+    }
+
+    function correctionGuardPath(id) {
+      return /databases/$(database)/documents/courseCorrectionGuards/$(id);
+    }
+
+    match /users/{userId} {
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.uid == userId
+                    && request.resource.data.keys().hasOnly([
+                      'uid', 'name', 'surname', 'email', 'university',
+                      'department', 'studentBarcodeHash',
+                      'isStudentVerified', 'createdAt'
+                    ])
+                    && request.resource.data.isStudentVerified == false;
+      allow read, update, delete: if request.auth != null
+                                  && request.auth.uid == userId;
+    }
+
+    match /universities/{universityId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if request.auth != null;
+      allow create: if verifiedUser()
+                    && hasStudentEvidence()
+                    && reviewId == expectedReviewId(request.resource.data)
+                    && request.resource.data.keys().hasOnly([
+                      'authorUid', 'courseKey', 'university', 'department',
+                      'courseCode', 'courseTitle', 'instructor', 'term',
+                      'instructorRating', 'courseRating', 'comment', 'createdAt'
+                    ])
+                    && request.resource.data.authorUid == request.auth.uid
+                    && request.resource.data.courseKey == expectedCourseKey(request.resource.data)
+                    && request.resource.data.university is string
+                    && request.resource.data.university.size() > 0
+                    && request.resource.data.university.size() <= 160
+                    && request.resource.data.department is string
+                    && request.resource.data.department.size() > 0
+                    && request.resource.data.department.size() <= 160
+                    && request.resource.data.courseCode is string
+                    && request.resource.data.courseCode.size() <= 40
+                    && request.resource.data.courseTitle is string
+                    && request.resource.data.courseTitle.size() > 0
+                    && request.resource.data.courseTitle.size() <= 160
+                    && request.resource.data.instructor is string
+                    && request.resource.data.instructor.size() > 0
+                    && request.resource.data.instructor.size() <= 160
+                    && request.resource.data.term is string
+                    && request.resource.data.term.size() <= 80
+                    && request.resource.data.instructorRating is int
+                    && request.resource.data.instructorRating >= 1
+                    && request.resource.data.instructorRating <= 5
+                    && request.resource.data.courseRating is int
+                    && request.resource.data.courseRating >= 1
+                    && request.resource.data.courseRating <= 5
+                    && request.resource.data.comment is string
+                    && request.resource.data.comment.size() <= 500
+                    && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /universityReviews/{reviewId} {
+      allow read: if request.auth != null;
+      allow create: if verifiedUser()
+                    && hasStudentEvidence()
+                    && reviewId == expectedUniversityReviewId(request.resource.data)
+                    && request.resource.data.keys().hasOnly([
+                      'authorUid', 'universityKey', 'university',
+                      'rating', 'comment', 'createdAt'
+                    ])
+                    && request.resource.data.authorUid == request.auth.uid
+                    && request.resource.data.university is string
+                    && request.resource.data.university.size() > 0
+                    && request.resource.data.university.size() <= 160
+                    && request.resource.data.universityKey ==
+                       expectedUniversityKey(request.resource.data)
+                    && request.resource.data.rating is int
+                    && request.resource.data.rating >= 1
+                    && request.resource.data.rating <= 5
+                    && request.resource.data.comment is string
+                    && request.resource.data.comment.size() <= 1000
+                    && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /studentVerificationDocuments/{documentId} {
+      // Kullanıcı kendi e-posta özetine ait belgenin varlığını güvenle
+      // kontrol edebilir; belge henüz yokken de get isteği reddedilmez.
+      allow get: if emailUser() && documentId == emailHash();
+      allow list: if false;
+      allow create: if emailUser()
+                    && documentId == emailHash()
+                    && request.resource.data.keys().hasOnly([
+                      'authorUid', 'studentBarcodeHash', 'transcriptBase64',
+                      'transcriptContentType', 'transcriptSizeBytes',
+                      'privacyConfirmed', 'status', 'createdAt'
+                    ])
+                    && request.resource.data.authorUid == request.auth.uid
+                    && request.resource.data.studentBarcodeHash is string
+                    && request.resource.data.studentBarcodeHash.size() == 64
+                    && request.resource.data.transcriptBase64 is string
+                    && request.resource.data.transcriptBase64.size() > 0
+                    && request.resource.data.transcriptBase64.size() <= 341336
+                    && request.resource.data.transcriptContentType in [
+                      'application/pdf', 'image/jpeg', 'image/png'
+                    ]
+                    && request.resource.data.transcriptSizeBytes is int
+                    && request.resource.data.transcriptSizeBytes > 0
+                    && request.resource.data.transcriptSizeBytes <= 256000
+                    && request.resource.data.privacyConfirmed == true
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /courseCatalog/{courseId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Onay sırasında yalnızca herkese açık ders/hoca alanları bu koleksiyona
+    // kopyalanır. Talebi gönderen öğrencinin kimliği burada tutulmaz.
+    match /courseInstructorOfferings/{offeringId} {
+      allow read: if request.auth != null
+                  && resource.data.status == 'approved';
+      allow write: if false;
+    }
+
+    match /courseCorrectionRequests/{requestId} {
+      allow read: if request.auth != null
+                  && resource.data.authorUid == request.auth.uid;
+      allow create, update: if verifiedUser()
+                            && uploadsEnabled()
+                            && requestId == emailHash()
+                            && request.resource.data.keys().hasOnly([
+                              'authorUid', 'university', 'department', 'courseCode',
+                              'courseTitle', 'listedInstructor', 'actualInstructor',
+                              'term', 'transcriptBase64', 'transcriptContentType',
+                              'transcriptSizeBytes', 'status', 'privacyConfirmed',
+                              'createdAt'
+                            ])
+                            && request.resource.data.authorUid == request.auth.uid
+                            && request.resource.data.university is string
+                            && request.resource.data.university.size() > 0
+                            && request.resource.data.university.size() <= 160
+                            && request.resource.data.department is string
+                            && request.resource.data.department.size() > 0
+                            && request.resource.data.department.size() <= 160
+                            && request.resource.data.courseCode is string
+                            && request.resource.data.courseCode.size() <= 40
+                            && request.resource.data.courseTitle is string
+                            && request.resource.data.courseTitle.size() > 0
+                            && request.resource.data.courseTitle.size() <= 160
+                            && request.resource.data.listedInstructor is string
+                            && request.resource.data.listedInstructor.size() <= 160
+                            && request.resource.data.actualInstructor is string
+                            && request.resource.data.actualInstructor.size() > 0
+                            && request.resource.data.actualInstructor.size() <= 160
+                            && request.resource.data.term is string
+                            && request.resource.data.term.size() <= 80
+                            && request.resource.data.transcriptBase64 is string
+                            && request.resource.data.transcriptBase64.size() > 0
+                            && request.resource.data.transcriptBase64.size() <= 341336
+                            && request.resource.data.transcriptContentType in [
+                              'application/pdf', 'image/jpeg', 'image/png'
+                            ]
+                            && request.resource.data.transcriptSizeBytes is int
+                            && request.resource.data.transcriptSizeBytes > 0
+                            && request.resource.data.transcriptSizeBytes <= 256000
+                            && request.resource.data.status == 'pending'
+                            && request.resource.data.privacyConfirmed == true
+                            && request.resource.data.createdAt == request.time
+                            && getAfter(guardPath(requestId)).data.ownerUid == request.auth.uid
+                            && getAfter(guardPath(requestId)).data.lastUploadAt == request.time
+                            && getAfter(counterPath()).data.updatedAt == request.time;
+      allow create, update: if verifiedUser()
+                            && uploadsEnabled()
+                            && hasStudentEvidence()
+                            && requestId == expectedCorrectionId(request.resource.data)
+                            && request.resource.data.keys().hasOnly([
+                              'authorUid', 'evidenceDocumentId', 'requestType',
+                              'courseKey', 'baseCourseKey', 'university', 'department', 'courseCode',
+                              'courseTitle', 'listedInstructor', 'actualInstructor',
+                              'academicYear', 'semester', 'term', 'status', 'createdAt'
+                            ])
+                            && request.resource.data.authorUid == request.auth.uid
+                            && request.resource.data.evidenceDocumentId == emailHash()
+                            && request.resource.data.requestType in [
+                              'historical_offering_addition', 'course_addition'
+                            ]
+                            && request.resource.data.courseKey ==
+                               expectedCorrectionCourseKey(request.resource.data)
+                            && request.resource.data.baseCourseKey ==
+                               expectedBaseCourseKey(request.resource.data)
+                            && request.resource.data.university is string
+                            && request.resource.data.university.size() > 0
+                            && request.resource.data.university.size() <= 160
+                            && request.resource.data.department is string
+                            && request.resource.data.department.size() > 0
+                            && request.resource.data.department.size() <= 160
+                            && request.resource.data.courseCode is string
+                            && request.resource.data.courseCode.size() <= 40
+                            && request.resource.data.courseTitle is string
+                            && request.resource.data.courseTitle.size() > 0
+                            && request.resource.data.courseTitle.size() <= 160
+                            && request.resource.data.listedInstructor is string
+                            && request.resource.data.listedInstructor.size() <= 160
+                            && request.resource.data.actualInstructor is string
+                            && request.resource.data.actualInstructor.size() > 0
+                            && request.resource.data.actualInstructor.size() <= 160
+                            && request.resource.data.academicYear is string
+                            && request.resource.data.academicYear.matches('^20[0-9]{2}-20[0-9]{2}$')
+                            && request.resource.data.semester in ['Güz', 'Bahar']
+                            && request.resource.data.term is string
+                            && request.resource.data.term.size() <= 80
+                            && request.resource.data.status == 'pending'
+                            && request.resource.data.createdAt == request.time
+                            && getAfter(correctionGuardPath(requestId)).data.ownerUid == request.auth.uid
+                            && getAfter(correctionGuardPath(requestId)).data.courseKey ==
+                               request.resource.data.courseKey
+                            && getAfter(correctionGuardPath(requestId)).data.lastRequestAt == request.time;
+      allow delete: if false;
+    }
+
+    match /courseCorrectionGuards/{guardId} {
+      allow read: if verifiedUser();
+      allow create: if verifiedUser()
+                    && uploadsEnabled()
+                    && hasStudentEvidence()
+                    && guardId == expectedCorrectionId(getAfter(requestPath(guardId)).data)
+                    && request.resource.data.keys().hasOnly([
+                      'ownerUid', 'courseKey', 'lastRequestAt', 'createdAt', 'updatedAt'
+                    ])
+                    && request.resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.courseKey == getAfter(requestPath(guardId)).data.courseKey
+                    && request.resource.data.lastRequestAt == request.time
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+      allow update: if verifiedUser()
+                    && uploadsEnabled()
+                    && hasStudentEvidence()
+                    && guardId == expectedCorrectionId(getAfter(requestPath(guardId)).data)
+                    && request.time >= resource.data.lastRequestAt + duration.value(30, 'd')
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'ownerUid', 'courseKey', 'lastRequestAt', 'updatedAt'
+                    ])
+                    && request.resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.courseKey == getAfter(requestPath(guardId)).data.courseKey
+                    && request.resource.data.lastRequestAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Hesap silinse bile e-posta özetiyle tutulan bekleme kaydı korunur.
+    match /transcriptUploadGuards/{guardId} {
+      allow read: if verifiedUser() && guardId == emailHash();
+      allow create: if verifiedUser()
+                    && uploadsEnabled()
+                    && guardId == emailHash()
+                    && request.resource.data.keys().hasOnly([
+                      'ownerUid', 'lastUploadAt', 'createdAt', 'updatedAt'
+                    ])
+                    && request.resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.lastUploadAt == request.time
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time
+                    && getAfter(requestPath(guardId)).data.createdAt == request.time;
+      allow update: if verifiedUser()
+                    && uploadsEnabled()
+                    && guardId == emailHash()
+                    && request.time >= resource.data.lastUploadAt + duration.value(30, 'd')
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'ownerUid', 'lastUploadAt', 'updatedAt'
+                    ])
+                    && request.resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.lastUploadAt == request.time
+                    && request.resource.data.updatedAt == request.time
+                    && getAfter(requestPath(guardId)).data.createdAt == request.time;
+      allow delete: if false;
+    }
+
+    // Yönetici anahtarı istemciler tarafından okunabilir ama değiştirilemez.
+    match /systemConfig/{configId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    match /transcriptUploadCounters/{counterId} {
+      allow read: if request.auth != null && counterId == 'current';
+      allow create: if verifiedUser()
+                    && uploadsEnabled()
+                    && counterId == 'current'
+                    && request.resource.data.keys().hasOnly([
+                      'count', 'periodStart', 'updatedAt'
+                    ])
+                    && request.resource.data.count == 1
+                    && request.resource.data.count <= monthlyLimit()
+                    && request.resource.data.periodStart == request.time
+                    && request.resource.data.updatedAt == request.time
+                    && getAfter(requestPath(emailHash())).data.createdAt == request.time;
+      allow update: if verifiedUser()
+                    && uploadsEnabled()
+                    && counterId == 'current'
+                    && request.resource.data.keys().hasOnly([
+                      'count', 'periodStart', 'updatedAt'
+                    ])
+                    && request.resource.data.count <= monthlyLimit()
+                    && request.resource.data.updatedAt == request.time
+                    && getAfter(requestPath(emailHash())).data.createdAt == request.time
+                    && (
+                      (
+                        resource.data.periodStart.year() == request.time.year()
+                        && resource.data.periodStart.month() == request.time.month()
+                        && request.resource.data.periodStart == resource.data.periodStart
+                        && request.resource.data.count == resource.data.count + 1
+                      )
+                      ||
+                      (
+                        (
+                          resource.data.periodStart.year() != request.time.year()
+                          || resource.data.periodStart.month() != request.time.month()
+                        )
+                        && request.resource.data.periodStart == request.time
+                        && request.resource.data.count == 1
+                      )
+                    );
+      allow delete: if false;
+    }
+  }
+}

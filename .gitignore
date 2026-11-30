@@ -33,6 +33,17 @@ Thumbs.db
 *.tmp
 *.bak
 *.swp
+tmp/
+.firebase/
+firebase-debug.log
+
+# Local Firebase configuration
+app/google-services.json
+
+# Signing keys - never commit
+*.jks
+*.keystore
+keystore.properties
 
 # Reports (eklenecek zaman gelince açılır)
 # Hafta_2_Final_Raporu_v2.pptx

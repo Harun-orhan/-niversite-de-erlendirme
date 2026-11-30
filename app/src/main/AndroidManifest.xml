@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
+        android:name=".PusulApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -23,6 +26,15 @@
         <activity
             android:name=".MainActivity"
             android:exported="false" />
+        <activity android:name=".LoginActivity" android:exported="false" />
+        <activity android:name=".DiscoverActivity" android:exported="false" />
+        <activity android:name=".UniversitySearchActivity" android:exported="false" />
+        <activity android:name=".CourseListActivity" android:exported="false" />
+        <activity android:name=".CourseDetailActivity" android:exported="false" />
+        <activity android:name=".EvaluationActivity" android:exported="false" />
+        <activity android:name=".CorrectionRequestActivity" android:exported="false" />
+        <activity android:name=".StudentVerificationActivity" android:exported="false" />
+        <activity android:name=".UniversityEvaluationActivity" android:exported="false" />
 
     </application>
 
