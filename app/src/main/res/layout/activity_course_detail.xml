@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/rootCourseDetail" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/register_background">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="22dp"
+        android:paddingTop="22dp"
+        android:paddingEnd="22dp"
+        android:paddingBottom="22dp">
+        <TextView android:id="@+id/tvBackFromCourseDetail" android:layout_width="wrap_content" android:layout_height="48dp" android:gravity="center_vertical" android:text="@string/back_course_list" android:textColor="@color/primary_green" android:textStyle="bold" />
+        <TextView android:id="@+id/tvCourseDetailTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textColor="@color/register_title" android:textSize="30sp" android:textStyle="bold" />
+        <TextView android:id="@+id/tvCourseDetailMeta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="20dp" android:textColor="@color/register_muted" android:textSize="14sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_card" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/instructor_label" android:textColor="@color/register_muted" android:textSize="12sp" />
+            <TextView android:id="@+id/tvCourseInstructor" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textColor="@color/register_title" android:textSize="19sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvCourseTerm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textColor="@color/register_muted" />
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnRequestCorrection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/request_instructor_correction" android:textAllCaps="false" app:backgroundTint="@android:color/transparent" app:strokeColor="@color/primary_green" app:strokeWidth="1dp" android:textColor="@color/primary_green" />
+        <LinearLayout
+            android:id="@+id/historicalOfferingsSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/historical_offerings_title"
+                android:textColor="@color/register_title"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/historical_offerings_help"
+                android:textColor="@color/register_muted" />
+            <LinearLayout
+                android:id="@+id/historicalOfferingsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bg_mint_card" android:orientation="vertical" android:padding="18dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/reviews_title" android:textColor="@color/register_title" android:textSize="19sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvReviewSummary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/no_reviews_yet" android:textColor="@color/primary_green" android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvReviewComment" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textColor="@color/register_title" android:textSize="14sp" android:visibility="gone" />
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnEvaluate" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="18dp" android:text="@string/evaluate_button" android:textAllCaps="false" android:textStyle="bold" app:backgroundTint="@color/primary_green" app:cornerRadius="10dp" />
+    </LinearLayout>
+</ScrollView>

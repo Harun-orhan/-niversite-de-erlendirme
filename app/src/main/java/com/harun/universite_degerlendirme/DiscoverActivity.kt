@@ -1,0 +1,149 @@
+package com.harun.universite_degerlendirme
+
+import android.content.Intent
+import android.location.Address
+import android.location.Geocoder
+import android.os.Build
+import android.os.Bundle
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.textfield.TextInputEditText
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.Style
+import org.maplibre.android.annotations.Marker
+import org.maplibre.android.annotations.MarkerOptions
+import java.util.Locale
+
+class DiscoverActivity : AppCompatActivity() {
+    private lateinit var mapView: MapView
+    private var map: MapLibreMap? = null
+    private var universityMarker: Marker? = null
+
+    private val universitySearchLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            result.data?.getStringExtra(UniversitySearchActivity.RESULT_UNIVERSITY_NAME)
+                ?.takeIf { it.isNotBlank() }
+                ?.let(::locateUniversity)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        MapLibre.getInstance(this)
+        setContentView(R.layout.activity_discover)
+
+        mapView = findViewById(R.id.turkeyMap)
+        mapView.onCreate(savedInstanceState)
+        mapView.getMapAsync { mapInstance ->
+            map = mapInstance
+            mapInstance.cameraPosition = CameraPosition.Builder()
+                .target(LatLng(39.0, 35.0))
+                .zoom(4.6)
+                .build()
+            mapInstance.setStyle(Style.Builder().fromUri("asset://turkey_map_style.json"))
+        }
+        val searchInput = findViewById<TextInputEditText>(R.id.etDiscoverSearch)
+        findViewById<MaterialButton>(R.id.btnDiscoverSearch).setOnClickListener {
+            openSearch(searchInput.text?.toString().orEmpty())
+        }
+        searchInput.setOnEditorActionListener { _, _, _ ->
+            openSearch(searchInput.text?.toString().orEmpty())
+            true
+        }
+        findViewById<TextView>(R.id.tvPopularUniversity).setOnClickListener {
+            openSearch(getString(R.string.sample_university))
+        }
+        findViewById<MaterialButton>(R.id.btnStudentVerification).setOnClickListener {
+            startActivity(Intent(this, StudentVerificationActivity::class.java))
+        }
+    }
+
+    private fun refreshVerificationState() {
+        val user = FirebaseAuth.getInstance().currentUser ?: return
+        val email = user.email.orEmpty()
+        if (email.isBlank()) return
+        val button = findViewById<MaterialButton>(R.id.btnStudentVerification)
+        FirebaseFirestore.getInstance().collection("studentVerificationDocuments")
+            .document(ReviewKeys.emailHash(email))
+            .get()
+            .addOnSuccessListener { document ->
+                button.setText(
+                    if (document.exists()) R.string.student_verification_attached
+                    else R.string.student_verification_button
+                )
+                button.isEnabled = !document.exists()
+            }
+    }
+
+    private fun openSearch(query: String) {
+        universitySearchLauncher.launch(
+            Intent(this, UniversitySearchActivity::class.java)
+                .putExtra(UniversitySearchActivity.EXTRA_UNIVERSITY_QUERY, query)
+        )
+    }
+
+    private fun locateUniversity(universityName: String) {
+        if (!Geocoder.isPresent()) {
+            Toast.makeText(this, R.string.map_location_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val geocoder = Geocoder(this, Locale("tr", "TR"))
+        val searchQuery = "$universityName, Türkiye"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            geocoder.getFromLocationName(searchQuery, 1) { addresses ->
+                runOnUiThread { showUniversityOnMap(universityName, addresses) }
+            }
+        } else {
+            Thread {
+                val addresses = runCatching {
+                    @Suppress("DEPRECATION")
+                    geocoder.getFromLocationName(searchQuery, 1).orEmpty()
+                }.getOrDefault(emptyList())
+                runOnUiThread { showUniversityOnMap(universityName, addresses) }
+            }.start()
+        }
+    }
+
+    private fun showUniversityOnMap(universityName: String, addresses: List<Address>) {
+        val address = addresses.firstOrNull()
+        val currentMap = map
+        if (address == null || currentMap == null) {
+            Toast.makeText(this, R.string.map_university_not_found, Toast.LENGTH_LONG).show()
+            return
+        }
+
+        universityMarker?.let { currentMap.removeMarker(it) }
+        val location = LatLng(address.latitude, address.longitude)
+        universityMarker = currentMap.addMarker(
+            MarkerOptions().position(location).title(universityName)
+        )
+        currentMap.cameraPosition = CameraPosition.Builder()
+            .target(location)
+            .zoom(10.5)
+            .build()
+        universityMarker?.showInfoWindow(currentMap, mapView)
+    }
+
+    override fun onStart() { super.onStart(); mapView.onStart() }
+    override fun onResume() { super.onResume(); mapView.onResume(); refreshVerificationState() }
+    override fun onPause() { mapView.onPause(); super.onPause() }
+    override fun onStop() { mapView.onStop(); super.onStop() }
+    override fun onLowMemory() { super.onLowMemory(); mapView.onLowMemory() }
+    override fun onDestroy() { mapView.onDestroy(); super.onDestroy() }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        mapView.onSaveInstanceState(outState)
+    }
+}

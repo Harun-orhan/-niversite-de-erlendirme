@@ -15,4 +15,7 @@
     <color name="splash_bg">#F4F7F6</color>
     <color name="splash_text">#194D44</color>
     <color name="splash_subtitle">#5A736E</color>
+    <color name="register_background">#F8FAF9</color>
+    <color name="register_title">#182A27</color>
+    <color name="register_muted">#667A76</color>
 </resources>

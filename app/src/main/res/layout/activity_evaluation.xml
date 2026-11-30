@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootEvaluation"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/register_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView android:id="@+id/tvBackFromEvaluation" android:layout_width="wrap_content" android:layout_height="48dp" android:gravity="center_vertical" android:text="‹ Ders detayı" android:textColor="@color/primary_green" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/evaluation_title" android:textColor="@color/register_title" android:textSize="27sp" android:textStyle="bold" />
+        <TextView android:id="@+id/tvEvaluationCourse" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/register_title" android:textSize="19sp" android:textStyle="bold" />
+        <TextView android:id="@+id/tvEvaluationInstructor" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginBottom="22dp" android:textColor="@color/register_muted" android:textSize="15sp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/rate_instructor" android:textColor="@color/register_title" android:textStyle="bold" />
+        <RatingBar android:id="@+id/ratingInstructor" style="?android:attr/ratingBarStyleIndicator" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:isIndicator="false" android:numStars="5" android:stepSize="1" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="@string/rate_course" android:textColor="@color/register_title" android:textStyle="bold" />
+        <RatingBar android:id="@+id/ratingCourse" style="?android:attr/ratingBarStyleIndicator" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:isIndicator="false" android:numStars="5" android:stepSize="1" />
+
+        <com.google.android.material.textfield.TextInputLayout style="@style/Widget.PusulAkademi.TextInputLayout" android:layout_marginTop="22dp" android:hint="@string/review_comment_hint" app:helperText="@string/review_comment_help">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etEvaluationComment" style="@style/Widget.PusulAkademi.TextInputEditText" android:gravity="top" android:inputType="textCapSentences|textMultiLine" android:maxLength="500" android:minLines="4" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSubmitEvaluation" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="22dp" android:text="@string/submit_review" android:textAllCaps="false" android:textStyle="bold" app:backgroundTint="@color/primary_green" app:cornerRadius="10dp" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,101 @@
+package com.harun.universite_degerlendirme
+
+import android.content.Intent
+import android.os.Bundle
+import android.util.Patterns
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+
+class LoginActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_login)
+
+        intent.getStringExtra("registered_email")?.let {
+            findViewById<TextInputEditText>(R.id.etLoginEmail).setText(it)
+        }
+
+        findViewById<TextInputEditText>(R.id.etLoginPassword).setOnEditorActionListener { _, _, _ ->
+            login()
+            true
+        }
+
+        findViewById<TextView>(R.id.tvGoRegister).setOnClickListener {
+            startActivity(Intent(this, MainActivity::class.java))
+        }
+        findViewById<TextView>(R.id.tvForgotPassword).setOnClickListener {
+            sendPasswordResetEmail()
+        }
+        findViewById<MaterialButton>(R.id.btnLogin).setOnClickListener { login() }
+    }
+
+    private fun login() {
+        val emailLayout = findViewById<TextInputLayout>(R.id.tilLoginEmail)
+        val passwordLayout = findViewById<TextInputLayout>(R.id.tilLoginPassword)
+        val email = findViewById<TextInputEditText>(R.id.etLoginEmail).text?.toString()?.trim().orEmpty()
+        val password = findViewById<TextInputEditText>(R.id.etLoginPassword).text?.toString().orEmpty()
+
+        emailLayout.error = when {
+            email.isBlank() -> getString(R.string.error_required, getString(R.string.login_email))
+            !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> getString(R.string.error_email)
+            else -> null
+        }
+        passwordLayout.error = if (password.isBlank()) getString(R.string.error_required, getString(R.string.login_password)) else null
+        if (emailLayout.error != null || passwordLayout.error != null) return
+
+        if (!isFirebaseConfigured()) return
+
+        val loginButton = findViewById<MaterialButton>(R.id.btnLogin)
+        loginButton.isEnabled = false
+        loginButton.setText(R.string.login_loading)
+        FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password)
+            .addOnCompleteListener(this) { task ->
+                loginButton.isEnabled = true
+                loginButton.setText(R.string.login_button)
+                if (task.isSuccessful) {
+                    val user = FirebaseAuth.getInstance().currentUser
+                    if (user != null && !user.isEmailVerified) {
+                        user.sendEmailVerification().addOnSuccessListener {
+                            Toast.makeText(this, R.string.verification_email_resent, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    startActivity(Intent(this, DiscoverActivity::class.java))
+                    finish()
+                } else {
+                    passwordLayout.error = getString(R.string.login_failed)
+                }
+            }
+    }
+
+    private fun sendPasswordResetEmail() {
+        val emailLayout = findViewById<TextInputLayout>(R.id.tilLoginEmail)
+        val email = findViewById<TextInputEditText>(R.id.etLoginEmail).text?.toString()?.trim().orEmpty()
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            emailLayout.error = getString(R.string.error_email_reset)
+            return
+        }
+        if (!isFirebaseConfigured()) return
+
+        FirebaseAuth.getInstance().sendPasswordResetEmail(email)
+            .addOnCompleteListener { task ->
+                val message = if (task.isSuccessful) {
+                    R.string.password_reset_sent
+                } else {
+                    R.string.password_reset_failed
+                }
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            }
+    }
+
+    private fun isFirebaseConfigured(): Boolean {
+        if (FirebaseApp.getApps(this).isNotEmpty()) return true
+        Toast.makeText(this, R.string.firebase_not_configured, Toast.LENGTH_LONG).show()
+        return false
+    }
+}

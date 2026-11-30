@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/register_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/search_title" android:textColor="@color/register_title" android:textSize="28sp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:layout_marginBottom="24dp" android:text="@string/search_subtitle" android:textColor="@color/register_muted" android:textSize="14sp" />
+
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilUniversitySearch" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/search_university">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etUniversitySearch" style="@style/Widget.PusulAkademi.TextInputEditText" android:imeOptions="actionNext" android:inputType="textCapWords" android:singleLine="true" android:textLocale="tr-TR" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:id="@+id/tvUniversitySuggestion"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/primary_green"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilDepartmentSearch" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/search_department">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etDepartmentSearch" style="@style/Widget.PusulAkademi.TextInputEditText" android:imeOptions="actionSearch" android:inputType="textCapWords" android:singleLine="true" android:textLocale="tr-TR" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnShowResults"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="4dp"
+            android:text="@string/show_results"
+            android:textAllCaps="false"
+            app:backgroundTint="@color/primary_green"
+            app:cornerRadius="10dp" />
+
+        <LinearLayout
+            android:id="@+id/selectedUniversityCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_mint_card"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:visibility="gone">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/selected_university_label" android:textColor="@color/primary_green" android:textSize="12sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvSelectedUniversity" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/register_title" android:textSize="21sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvSelectedDepartment" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/register_muted" android:textSize="14sp" />
+            <TextView android:id="@+id/tvUniversityReviewSummary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="13dp" android:text="@string/no_university_reviews" android:textColor="@color/primary_green" android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvUniversityReviewComments" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="@color/register_title" android:textSize="14sp" android:visibility="gone" />
+            <TextView android:id="@+id/tvReviewUniversity" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginTop="4dp" android:gravity="center_vertical" android:text="@string/review_university" android:textColor="@color/primary_green" android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/classesContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/classes_title" android:textColor="@color/register_title" android:textSize="20sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvSearchClass1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="@drawable/bg_card" android:text="@string/search_class_1" android:textColor="@color/register_title" android:textSize="16sp" />
+            <TextView android:id="@+id/tvSearchClass2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:background="@drawable/bg_card" android:text="@string/search_class_2" android:textColor="@color/register_title" android:textSize="16sp" />
+            <TextView android:id="@+id/tvSearchClass3" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:background="@drawable/bg_card" android:text="@string/search_class_3" android:textColor="@color/register_title" android:textSize="16sp" />
+            <TextView android:id="@+id/tvSearchClass4" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:background="@drawable/bg_card" android:text="@string/search_class_4" android:textColor="@color/register_title" android:textSize="16sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/universitiesListContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        <TextView android:id="@+id/tvUniversityListTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="26dp" android:text="@string/universities_scores_title" android:textColor="@color/register_title" android:textSize="20sp" android:textStyle="bold" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/bg_card" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/sample_university" android:textColor="@color/register_title" android:textSize="17sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="@string/no_university_reviews" android:textColor="@color/primary_green" android:textSize="15sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="@drawable/bg_card" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/university_istanbul" android:textColor="@color/register_title" android:textSize="17sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="@string/no_university_reviews" android:textColor="@color/primary_green" android:textSize="15sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="@drawable/bg_card" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/university_ege" android:textColor="@color/register_title" android:textSize="17sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="@string/no_university_reviews" android:textColor="@color/primary_green" android:textSize="15sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginBottom="18dp" android:background="@drawable/bg_card" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/university_ankara" android:textColor="@color/register_title" android:textSize="17sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="@string/no_university_reviews" android:textColor="@color/primary_green" android:textSize="15sp" android:textStyle="bold" />
+        </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

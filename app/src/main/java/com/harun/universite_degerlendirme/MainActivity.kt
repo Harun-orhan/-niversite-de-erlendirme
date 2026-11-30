@@ -1,0 +1,270 @@
+package com.harun.universite_degerlendirme
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.provider.OpenableColumns
+import android.util.Base64
+import android.util.Patterns
+import android.widget.CheckBox
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+import java.security.MessageDigest
+import java.io.ByteArrayOutputStream
+
+class MainActivity : AppCompatActivity() {
+    private var transcriptUri: Uri? = null
+    private var transcriptMimeType: String = ""
+
+    private val transcriptPicker = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) selectRegistrationTranscript(uri)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        findViewById<MaterialButton>(R.id.btnCreateAccount).setOnClickListener {
+            validateRegistrationForm()
+        }
+        findViewById<MaterialButton>(R.id.btnSelectRegistrationTranscript).setOnClickListener {
+            transcriptPicker.launch(arrayOf("application/pdf", "image/jpeg", "image/png"))
+        }
+        findViewById<TextView>(R.id.tvLogin).setOnClickListener { finish() }
+    }
+
+    private fun validateRegistrationForm() {
+        val fields = listOf(
+            Triple(R.id.tilName, R.id.etName, R.string.register_name),
+            Triple(R.id.tilSurname, R.id.etSurname, R.string.register_surname),
+            Triple(R.id.tilUniversity, R.id.etUniversity, R.string.register_university),
+            Triple(R.id.tilDepartment, R.id.etDepartment, R.string.register_department),
+            Triple(R.id.tilEmail, R.id.etEmail, R.string.register_email),
+            Triple(R.id.tilPassword, R.id.etPassword, R.string.register_password)
+        )
+
+        var isValid = true
+        fields.forEach { (layoutId, editTextId, labelId) ->
+            val layout = findViewById<TextInputLayout>(layoutId)
+            val value = findViewById<TextInputEditText>(editTextId).text?.toString()?.trim().orEmpty()
+            layout.error = if (value.isBlank()) getString(R.string.error_required, getString(labelId)) else null
+            if (value.isBlank()) isValid = false
+        }
+
+        val email = findViewById<TextInputEditText>(R.id.etEmail).text?.toString()?.trim().orEmpty()
+        if (email.isNotBlank() && !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            findViewById<TextInputLayout>(R.id.tilEmail).error = getString(R.string.error_email)
+            isValid = false
+        }
+
+        val password = findViewById<TextInputEditText>(R.id.etPassword).text?.toString().orEmpty()
+        if (password.isNotBlank() && password.length < 6) {
+            findViewById<TextInputLayout>(R.id.tilPassword).error = getString(R.string.error_password_length)
+            isValid = false
+        }
+
+        val consent = findViewById<CheckBox>(R.id.cbConsent)
+        consent.error = if (consent.isChecked) null else getString(R.string.error_consent)
+        if (!consent.isChecked) isValid = false
+
+        val barcode = valueOf(R.id.etBarcode)
+        val hasTranscript = transcriptUri != null
+        val wantsStudentVerification = barcode.isNotBlank() || hasTranscript
+        findViewById<TextInputLayout>(R.id.tilBarcode).error = null
+        if (wantsStudentVerification && barcode.isBlank()) {
+            findViewById<TextInputLayout>(R.id.tilBarcode).error =
+                getString(R.string.verification_barcode_required)
+            isValid = false
+        }
+        if (wantsStudentVerification && !hasTranscript) {
+            Toast.makeText(this, R.string.verification_transcript_required, Toast.LENGTH_LONG).show()
+            isValid = false
+        }
+        if (wantsStudentVerification &&
+            !findViewById<CheckBox>(R.id.cbRegistrationTranscriptRedacted).isChecked
+        ) {
+            Toast.makeText(this, R.string.registration_transcript_redaction_required, Toast.LENGTH_LONG).show()
+            isValid = false
+        }
+
+        if (isValid) {
+            createFirebaseAccount()
+        }
+    }
+
+    private fun createFirebaseAccount() {
+        if (FirebaseApp.getApps(this).isEmpty()) {
+            Toast.makeText(this, R.string.firebase_not_configured, Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val barcode = valueOf(R.id.etBarcode)
+        val wantsStudentVerification = barcode.isNotBlank() && transcriptUri != null
+        val transcriptBytes = if (wantsStudentVerification) {
+            readDocumentWithinLimit(transcriptUri!!)
+        } else null
+        if (wantsStudentVerification &&
+            (transcriptBytes == null || !hasValidSignature(transcriptBytes, transcriptMimeType))
+        ) {
+                Toast.makeText(this, R.string.invalid_transcript, Toast.LENGTH_LONG).show()
+                return
+        }
+        val email = valueOf(R.id.etEmail)
+        val password = valueOf(R.id.etPassword)
+        val createButton = findViewById<MaterialButton>(R.id.btnCreateAccount)
+        createButton.isEnabled = false
+        createButton.setText(R.string.registration_loading)
+
+        val auth = FirebaseAuth.getInstance()
+        auth.createUserWithEmailAndPassword(email, password)
+            .addOnSuccessListener { result ->
+                val user = result.user ?: return@addOnSuccessListener
+                val profile = hashMapOf<String, Any>(
+                    "uid" to user.uid,
+                    "name" to valueOf(R.id.etName),
+                    "surname" to valueOf(R.id.etSurname),
+                    "email" to email.lowercase(),
+                    "university" to valueOf(R.id.etUniversity),
+                    "department" to valueOf(R.id.etDepartment),
+                    "isStudentVerified" to false,
+                    "createdAt" to FieldValue.serverTimestamp()
+                )
+
+                val db = FirebaseFirestore.getInstance()
+                val verificationId = ReviewKeys.emailHash(user.email.orEmpty())
+                db.runBatch { batch ->
+                    if (wantsStudentVerification && transcriptBytes != null) {
+                        val barcodeHash = sha256(barcode)
+                        profile["studentBarcodeHash"] = barcodeHash
+                        val verification = hashMapOf(
+                            "authorUid" to user.uid,
+                            "studentBarcodeHash" to barcodeHash,
+                            "transcriptBase64" to Base64.encodeToString(transcriptBytes, Base64.NO_WRAP),
+                            "transcriptContentType" to transcriptMimeType,
+                            "transcriptSizeBytes" to transcriptBytes.size,
+                            "privacyConfirmed" to true,
+                            "status" to "pending",
+                            "createdAt" to FieldValue.serverTimestamp()
+                        )
+                        batch.set(
+                            db.collection("studentVerificationDocuments").document(verificationId),
+                            verification
+                        )
+                    }
+                    batch.set(db.collection("users").document(user.uid), profile)
+                }
+                    .addOnSuccessListener {
+                        user.sendEmailVerification().addOnCompleteListener { verificationTask ->
+                            auth.signOut()
+                            val message = if (verificationTask.isSuccessful) {
+                                R.string.registration_success
+                            } else {
+                                R.string.registration_success_verification_failed
+                            }
+                            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                            startActivity(Intent(this, LoginActivity::class.java).putExtra("registered_email", email))
+                            finish()
+                        }
+                    }
+                    .addOnFailureListener {
+                        user.delete()
+                        restoreRegisterButton(createButton)
+                        Toast.makeText(this, R.string.profile_save_failed, Toast.LENGTH_LONG).show()
+                    }
+            }
+            .addOnFailureListener { error ->
+                restoreRegisterButton(createButton)
+                val message = when {
+                    error.message?.contains("email address is already", ignoreCase = true) == true ->
+                        getString(R.string.registration_email_in_use)
+                    error.message?.contains("password", ignoreCase = true) == true ->
+                        getString(R.string.registration_weak_password)
+                    else -> getString(R.string.registration_failed)
+                }
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            }
+    }
+
+    private fun selectRegistrationTranscript(uri: Uri) {
+        val mimeType = contentResolver.getType(uri).orEmpty()
+        if (mimeType !in ALLOWED_TRANSCRIPT_TYPES) {
+            Toast.makeText(this, R.string.invalid_transcript_type, Toast.LENGTH_LONG).show()
+            return
+        }
+        val details = contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            if (!cursor.moveToFirst()) return@use null
+            val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+            val name = if (nameIndex >= 0) cursor.getString(nameIndex) else "transkript"
+            val size = if (sizeIndex >= 0) cursor.getLong(sizeIndex) else 0L
+            name to size
+        }
+        if (details != null && details.second > MAX_TRANSCRIPT_SIZE) {
+            Toast.makeText(this, R.string.transcript_too_large, Toast.LENGTH_LONG).show()
+            return
+        }
+        transcriptUri = uri
+        transcriptMimeType = mimeType
+        findViewById<TextView>(R.id.tvSelectedRegistrationTranscript).text =
+            details?.first ?: getString(R.string.transcript_selected)
+    }
+
+    private fun readDocumentWithinLimit(uri: Uri): ByteArray? = runCatching {
+        contentResolver.openInputStream(uri)?.use { input ->
+            val output = ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            var total = 0
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                total += count
+                if (total > MAX_TRANSCRIPT_SIZE) return null
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray()
+        }
+    }.getOrNull()
+
+    private fun hasValidSignature(bytes: ByteArray, contentType: String): Boolean {
+        val isPdf = bytes.size >= 5 && bytes.copyOfRange(0, 5).toString(Charsets.US_ASCII) == "%PDF-"
+        val isJpeg = bytes.size >= 3 && bytes[0] == 0xFF.toByte() &&
+            bytes[1] == 0xD8.toByte() && bytes[2] == 0xFF.toByte()
+        val pngHeader = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+        val isPng = bytes.size >= pngHeader.size &&
+            bytes.copyOfRange(0, pngHeader.size).contentEquals(pngHeader)
+        return when (contentType) {
+            "application/pdf" -> isPdf
+            "image/jpeg" -> isJpeg
+            "image/png" -> isPng
+            else -> false
+        }
+    }
+
+    private fun restoreRegisterButton(button: MaterialButton) {
+        button.isEnabled = true
+        button.setText(R.string.register_create_account)
+    }
+
+    private fun valueOf(id: Int): String =
+        findViewById<TextInputEditText>(id).text?.toString()?.trim().orEmpty()
+
+    private fun sha256(value: String): String = MessageDigest.getInstance("SHA-256")
+        .digest(value.toByteArray())
+        .joinToString("") { "%02x".format(it) }
+
+    companion object {
+        private const val MAX_TRANSCRIPT_SIZE = 250L * 1024L
+        private val ALLOWED_TRANSCRIPT_TYPES = setOf("application/pdf", "image/jpeg", "image/png")
+    }
+}
