@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PusulAkademi Gizlilik Politikası</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f5f7fb; color: #1f2937; line-height: 1.65; }
+    main { max-width: 820px; margin: 0 auto; padding: 32px 20px 56px; }
+    article { background: #fff; padding: 32px; border-radius: 16px; box-shadow: 0 4px 20px rgba(15, 23, 42, .08); }
+    h1 { margin-top: 0; color: #123b68; line-height: 1.2; }
+    h2 { margin-top: 28px; color: #123b68; font-size: 1.25rem; }
+    a { color: #075dcc; }
+    .updated { color: #64748b; font-size: .95rem; }
+    li { margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <h1>PusulAkademi Gizlilik Politikası</h1>
+      <p class="updated">Son güncelleme: 2 Aralık 2026</p>
+
+      <p>
+        PusulAkademi, üniversite, ders ve öğretim görevlisi değerlendirmelerini
+        keşfetmeye yarayan bir Android uygulamasıdır. Bu politika, uygulamayı
+        kullanırken hangi verilerin işlendiğini ve nasıl korunduğunu açıklar.
+      </p>
+
+      <h2>1. İşlenen veriler</h2>
+      <p>Hesap oluştururken aşağıdaki bilgiler işlenebilir:</p>
+      <ul>
+        <li>Ad, soyad, üniversite ve bölüm bilgisi</li>
+        <li>E-posta adresi ve Firebase Authentication tarafından yönetilen hesap bilgileri</li>
+        <li>İsteğe bağlı öğrenci doğrulaması için öğrenci belgesi barkodu ve transkript</li>
+        <li>Uygulama içinde gönderilen ders, öğretim görevlisi ve üniversite değerlendirmeleri</li>
+        <li>Ders/hoca düzeltme veya ekleme taleplerinde gönderilen bilgiler</li>
+      </ul>
+      <p>
+        Öğrenci doğrulaması için kullanılan barkod, uygulamada doğrudan saklanmak
+        yerine doğrulama amacıyla özetlenmiş (hash) biçimde tutulur. Transkript
+        gönderirseniz yalnızca doğrulama için gerekli bilgileri içeren,
+        gereksiz kişisel bilgiler kapatılmış bir belge yüklemeniz gerekir.
+      </p>
+
+      <h2>2. Verilerin kullanım amaçları</h2>
+      <ul>
+        <li>Hesap oluşturmak, giriş yapmak ve hesap güvenliğini sağlamak</li>
+        <li>E-posta doğrulaması ve şifre sıfırlama işlemlerini yürütmek</li>
+        <li>Öğrenci doğrulamasını gerçekleştirmek ve doğrulanmış kullanıcı özelliklerini açmak</li>
+        <li>Değerlendirmeleri, ders/hoca taleplerini ve üniversite içeriklerini sunmak</li>
+        <li>Kötüye kullanımı, sahte hesapları ve yetkisiz işlemleri önlemek</li>
+      </ul>
+
+      <h2>3. Verilerin saklanması ve hizmet sağlayıcılar</h2>
+      <p>
+        Hesap ve uygulama verileri Firebase Authentication, Cloud Firestore ve
+        gerektiğinde Firebase Storage altyapısında işlenebilir. Bu hizmetler,
+        uygulamanın çalışması için kullanılan teknik hizmet sağlayıcılardır.
+        Üniversite ve ders bilgileri YÖK Atlası veya ilgili üniversitelerin
+        herkese açık resmî kaynaklarından alınabilir. Harita gösterimi için
+        OpenStreetMap altyapısından yararlanılabilir.
+      </p>
+
+      <h2>4. Değerlendirmeler ve anonimlik</h2>
+      <p>
+        Değerlendirmeler uygulama içinde kullanıcıların diğer kişiler tarafından
+        görülebileceği şekilde yayınlanabilir. Değerlendirme metnine ad, soyad,
+        e-posta, telefon veya başka kişisel bilgiler yazmayın. Kullanıcı hesabı
+        bilgileri ile herkese gösterilen değerlendirme içeriği teknik olarak
+        ayrı tutulmaya çalışılır; ancak hiçbir çevrim içi hizmet mutlak güvenlik
+        garantisi veremez.
+      </p>
+
+      <h2>5. Veri güvenliği</h2>
+      <p>
+        Verilere erişim Firebase güvenlik kuralları ve uygulama yetkilendirmesi
+        ile sınırlandırılır. Buna rağmen internet üzerinden yapılan hiçbir veri
+        aktarımı veya elektronik saklama yöntemi tamamen risksiz değildir.
+      </p>
+
+      <h2>6. Saklama süresi ve talepler</h2>
+      <p>
+        Veriler, hesabın ve yukarıdaki amaçların yürütülmesi için gerekli olduğu
+        süre boyunca saklanır. Hesabınızın veya kişisel verilerinizin silinmesi,
+        düzeltilmesi ya da verileriniz hakkında bilgi talep etmek için proje
+        geliştiricisine GitHub üzerinden ulaşabilirsiniz:
+        <a href="https://github.com/Harun-orhan/-niversite-de-erlendirme/issues">iletişim ve destek sayfası</a>.
+      </p>
+
+      <h2>7. Çocukların gizliliği</h2>
+      <p>
+        PusulAkademi çocuklara yönelik değildir. Uygulamayı kullanmak için
+        yürürlükteki mevzuata göre gerekli yaş şartlarını karşılamanız gerekir.
+      </p>
+
+      <h2>8. Politika değişiklikleri</h2>
+      <p>
+        Uygulamadaki veya kullanılan hizmetlerdeki değişikliklere bağlı olarak
+        bu politika güncellenebilir. Güncel metin bu sayfada yayınlanır.
+      </p>
+    </article>
+  </main>
+</body>
+</html>
