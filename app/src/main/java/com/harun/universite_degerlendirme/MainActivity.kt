@@ -121,7 +121,10 @@ class MainActivity : AppCompatActivity() {
                 return
         }
         val email = valueOf(R.id.etEmail)
-        val password = valueOf(R.id.etPassword)
+        // Şifrelerde baştaki/sondaki boşluklar da geçerli karakterdir. Kayıt ve
+        // giriş işlemlerinin aynı değeri Firebase'e göndermesi için kırpma yapma.
+        val password = findViewById<TextInputEditText>(R.id.etPassword)
+            .text?.toString().orEmpty()
         val createButton = findViewById<MaterialButton>(R.id.btnCreateAccount)
         createButton.isEnabled = false
         createButton.setText(R.string.registration_loading)
@@ -180,7 +183,11 @@ class MainActivity : AppCompatActivity() {
                     .addOnFailureListener {
                         user.delete()
                         restoreRegisterButton(createButton)
-                        Toast.makeText(this, R.string.profile_save_failed, Toast.LENGTH_LONG).show()
+                        Toast.makeText(
+                            this,
+                            "Profil kaydedilemedi: ${it.message ?: "Bilinmeyen Firebase hatası"}",
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
             }
             .addOnFailureListener { error ->

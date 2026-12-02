@@ -78,9 +78,13 @@ class DiscoverActivity : AppCompatActivity() {
             .document(ReviewKeys.emailHash(email))
             .get()
             .addOnSuccessListener { document ->
+                val status = document.getString("status")
                 button.setText(
-                    if (document.exists()) R.string.student_verification_attached
-                    else R.string.student_verification_button
+                    when (status) {
+                        "approved" -> R.string.student_verification_approved
+                        "pending" -> R.string.student_verification_pending
+                        else -> R.string.student_verification_button
+                    }
                 )
                 button.isEnabled = !document.exists()
             }

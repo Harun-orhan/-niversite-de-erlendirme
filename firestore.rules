@@ -47,7 +47,9 @@ service cloud.firestore {
     }
 
     function hasStudentEvidence() {
-      return exists(studentVerificationPath()) || exists(requestPath(emailHash()));
+      return exists(studentVerificationPath())
+             && get(studentVerificationPath()).data.authorUid == request.auth.uid
+             && get(studentVerificationPath()).data.status == 'approved';
     }
 
     function expectedCourseKey(data) {

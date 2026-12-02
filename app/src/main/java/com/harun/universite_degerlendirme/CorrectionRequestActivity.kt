@@ -141,13 +141,11 @@ class CorrectionRequestActivity : AppCompatActivity() {
         val requestRef = db.collection("courseCorrectionRequests").document(requestId)
         val guardRef = db.collection("courseCorrectionGuards").document(requestId)
         val verificationRef = db.collection("studentVerificationDocuments").document(emailHash)
-        val legacyEvidenceRef = db.collection("courseCorrectionRequests").document(emailHash)
 
         db.runTransaction { transaction ->
             val verification = transaction.get(verificationRef)
-            val legacyEvidence = transaction.get(legacyEvidenceRef)
             val guard = transaction.get(guardRef)
-            if (!verification.exists() && !legacyEvidence.exists()) {
+            if (!verification.exists() || verification.getString("status") != "approved") {
                 throw IllegalStateException(ERROR_EVIDENCE_REQUIRED)
             }
             val lastRequestAt = guard.getTimestamp("lastRequestAt")

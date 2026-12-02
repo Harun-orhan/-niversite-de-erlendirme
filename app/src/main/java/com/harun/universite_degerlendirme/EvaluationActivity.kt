@@ -96,7 +96,7 @@ class EvaluationActivity : AppCompatActivity() {
             db.collection("studentVerificationDocuments").document(verificationId)
                 .get()
                 .addOnSuccessListener { verification ->
-                    if (!verification.exists()) {
+                    if (!verification.exists() || verification.getString("status") != "approved") {
                         restoreButton(button)
                         Toast.makeText(this, R.string.review_student_verification_required, Toast.LENGTH_LONG).show()
                         startActivity(Intent(this, StudentVerificationActivity::class.java))

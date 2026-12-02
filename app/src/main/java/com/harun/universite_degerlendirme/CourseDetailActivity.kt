@@ -87,7 +87,9 @@ class CourseDetailActivity : AppCompatActivity() {
         FirebaseFirestore.getInstance().collection("studentVerificationDocuments")
             .document(ReviewKeys.emailHash(email))
             .get()
-            .addOnSuccessListener { updateStudentActionButtons(it.exists()) }
+            .addOnSuccessListener {
+                updateStudentActionButtons(it.exists() && it.getString("status") == "approved")
+            }
             .addOnFailureListener { updateStudentActionButtons(false) }
     }
 
