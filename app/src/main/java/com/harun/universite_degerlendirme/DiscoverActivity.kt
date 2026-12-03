@@ -5,6 +5,7 @@ import android.location.Address
 import android.location.Geocoder
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -67,6 +68,33 @@ class DiscoverActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnStudentVerification).setOnClickListener {
             startActivity(Intent(this, StudentVerificationActivity::class.java))
         }
+        findViewById<MaterialButton>(R.id.btnAdminVerification).setOnClickListener {
+            startActivity(Intent(this, AdminVerificationActivity::class.java))
+        }
+    }
+
+    private fun refreshSessionState() {
+        val user = FirebaseAuth.getInstance().currentUser ?: return
+        user.reload().addOnCompleteListener { reloadTask ->
+            if (reloadTask.isSuccessful && user.isEmailVerified) {
+                // E-posta bağlantısı tarayıcıda onaylandıktan sonra Firestore
+                // kurallarının da güncel email_verified bilgisini görmesini sağlar.
+                user.getIdToken(true).addOnCompleteListener {
+                    refreshVerificationState()
+                    refreshAdminAccess()
+                }
+            } else {
+                refreshVerificationState()
+                refreshAdminAccess()
+            }
+        }
+    }
+
+    private fun refreshAdminAccess() {
+        val button = findViewById<MaterialButton>(R.id.btnAdminVerification)
+        AdminAccess.ensureAndCheck { isAdmin ->
+            button.visibility = if (isAdmin) View.VISIBLE else View.GONE
+        }
     }
 
     private fun refreshVerificationState() {
@@ -74,11 +102,35 @@ class DiscoverActivity : AppCompatActivity() {
         val email = user.email.orEmpty()
         if (email.isBlank()) return
         val button = findViewById<MaterialButton>(R.id.btnStudentVerification)
+        StudentVerificationLinker.relinkIfNeeded { result ->
+            when (result) {
+                StudentVerificationLinker.Result.NO_DOCUMENT -> {
+                    button.setText(R.string.student_verification_button)
+                    button.isEnabled = true
+                }
+                StudentVerificationLinker.Result.EMAIL_VERIFICATION_REQUIRED -> {
+                    button.setText(R.string.verification_relink_email_required)
+                    button.isEnabled = false
+                }
+                StudentVerificationLinker.Result.FAILED -> {
+                    button.setText(R.string.verification_relink_failed_short)
+                    button.isEnabled = false
+                }
+                StudentVerificationLinker.Result.CURRENT_OR_LINKED -> {
+                    loadVerificationState(user.uid, email, button)
+                }
+            }
+        }
+    }
+
+    private fun loadVerificationState(uid: String, email: String, button: MaterialButton) {
         FirebaseFirestore.getInstance().collection("studentVerificationDocuments")
             .document(ReviewKeys.emailHash(email))
             .get()
             .addOnSuccessListener { document ->
-                val status = document.getString("status")
+                val status = document.getString("status").takeIf {
+                    document.getString("authorUid") == uid
+                }
                 button.setText(
                     when (status) {
                         "approved" -> R.string.student_verification_approved
@@ -86,7 +138,9 @@ class DiscoverActivity : AppCompatActivity() {
                         else -> R.string.student_verification_button
                     }
                 )
-                button.isEnabled = !document.exists()
+                button.isEnabled = status == null ||
+                    status == "resubmission_required" ||
+                    status == "rejected"
             }
     }
 
@@ -141,7 +195,7 @@ class DiscoverActivity : AppCompatActivity() {
     }
 
     override fun onStart() { super.onStart(); mapView.onStart() }
-    override fun onResume() { super.onResume(); mapView.onResume(); refreshVerificationState() }
+    override fun onResume() { super.onResume(); mapView.onResume(); refreshSessionState() }
     override fun onPause() { mapView.onPause(); super.onPause() }
     override fun onStop() { mapView.onStop(); super.onStop() }
     override fun onLowMemory() { super.onLowMemory(); mapView.onLowMemory() }

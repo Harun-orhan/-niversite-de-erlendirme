@@ -24,23 +24,23 @@
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginBottom="20dp" android:text="@string/register_subtitle" android:textColor="@color/register_muted" android:textSize="13sp" />
 
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilName" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/register_name">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etName" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textPersonName" android:singleLine="true" android:textLocale="tr-TR" />
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etName" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textPersonName" android:maxLength="80" android:singleLine="true" android:textLocale="tr-TR" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilSurname" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/register_surname">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etSurname" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textPersonName" android:singleLine="true" android:textLocale="tr-TR" />
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etSurname" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textPersonName" android:maxLength="80" android:singleLine="true" android:textLocale="tr-TR" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilUniversity" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/register_university">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etUniversity" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textCapWords" android:singleLine="true" android:textLocale="tr-TR" />
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/etUniversity" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textCapWords" android:singleLine="true" android:textLocale="tr-TR" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilDepartment" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/register_department">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etDepartment" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textCapWords" android:singleLine="true" android:textLocale="tr-TR" />
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/etDepartment" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textCapWords" android:singleLine="true" android:textLocale="tr-TR" android:enabled="false" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilEmail" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/register_email" app:helperText="@string/register_email_help">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etEmail" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textEmailAddress" android:singleLine="true" />
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etEmail" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textEmailAddress" android:maxLength="254" android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilPassword" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/register_password" app:endIconMode="password_toggle">
@@ -48,7 +48,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilBarcode" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/register_barcode" app:helperText="@string/register_barcode_help">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etBarcode" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="number" android:singleLine="true" />
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etBarcode" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="number" android:maxLength="64" android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/register_transcript_notice" android:textColor="@color/register_muted" android:textSize="12sp" />

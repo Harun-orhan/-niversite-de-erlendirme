@@ -81,6 +81,23 @@ class CorrectionRequestActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.invalid_academic_year, Toast.LENGTH_LONG).show()
             return
         }
+        val fieldsAreSafe =
+            SecurityValidators.isSafeSingleLine(
+                courseCode,
+                SecurityValidators.MAX_COURSE_CODE,
+                required = false
+            ) &&
+            SecurityValidators.isSafeSingleLine(courseTitle, SecurityValidators.MAX_COURSE_TEXT) &&
+            SecurityValidators.isSafeSingleLine(
+                listedInstructor,
+                SecurityValidators.MAX_COURSE_TEXT,
+                required = false
+            ) &&
+            SecurityValidators.isSafeSingleLine(actualInstructor, SecurityValidators.MAX_COURSE_TEXT)
+        if (!fieldsAreSafe) {
+            Toast.makeText(this, R.string.error_invalid_text, Toast.LENGTH_LONG).show()
+            return
+        }
 
         val button = findViewById<MaterialButton>(R.id.btnSubmitCorrection)
         button.isEnabled = false

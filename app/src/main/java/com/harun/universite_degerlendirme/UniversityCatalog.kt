@@ -1,30 +1,45 @@
 package com.harun.universite_degerlendirme
 
 import android.content.Context
+import org.json.JSONArray
 import java.util.Locale
 
 class UniversityCatalog(context: Context) {
-    private val universities = context.assets.open("universities_tr.txt")
-        .bufferedReader()
-        .useLines { lines -> lines.filter { it.isNotBlank() }.toList() }
+    data class Entry(val yokId: Long, val name: String)
 
-    fun exactMatch(input: String): String? {
+    private val universities: List<Entry> = context.assets.open("yok_universities.json")
+        .bufferedReader()
+        .use { reader ->
+            val array = JSONArray(reader.readText())
+            buildList {
+                for (index in 0 until array.length()) {
+                    val item = array.getJSONObject(index)
+                    add(Entry(item.optLong("yokId"), item.getString("name")))
+                }
+            }
+        }
+
+    fun all(): List<Entry> = universities
+
+    fun exactEntry(input: String): Entry? {
         val normalizedInput = normalize(input)
         return universities.firstOrNull { university ->
-            aliases(university).any { it == normalizedInput }
+            aliases(university.name).any { it == normalizedInput }
         }
     }
+
+    fun exactMatch(input: String): String? = exactEntry(input)?.name
 
     fun suggestion(input: String): String? {
         val normalizedInput = normalize(input)
         if (normalizedInput.length < 4) return null
         val candidate = universities.minByOrNull { university ->
-            aliases(university).minOf { levenshtein(normalizedInput, it) }
+            aliases(university.name).minOf { levenshtein(normalizedInput, it) }
         }
             ?: return null
-        val distance = aliases(candidate).minOf { levenshtein(normalizedInput, it) }
+        val distance = aliases(candidate.name).minOf { levenshtein(normalizedInput, it) }
         val allowedDistance = maxOf(2, normalizedInput.length / 4)
-        return candidate.takeIf { distance <= allowedDistance }
+        return candidate.name.takeIf { distance <= allowedDistance }
     }
 
     private fun aliases(university: String): List<String> {

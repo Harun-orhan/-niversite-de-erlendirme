@@ -59,12 +59,17 @@ class StudentVerificationActivity : AppCompatActivity() {
             }
             return
         }
+        if (!SecurityValidators.isValidBarcode(barcode)) {
+            findViewById<TextInputLayout>(R.id.tilVerificationBarcode).error =
+                getString(R.string.verification_barcode_invalid)
+            return
+        }
         if (!findViewById<CheckBox>(R.id.cbVerificationTranscriptRedacted).isChecked) {
             Toast.makeText(this, R.string.registration_transcript_redaction_required, Toast.LENGTH_LONG).show()
             return
         }
         val bytes = readDocumentWithinLimit(uri)
-        if (bytes == null || !hasValidSignature(bytes, transcriptMimeType)) {
+        if (bytes == null || !DocumentSecurity.hasValidSignature(bytes, transcriptMimeType)) {
             Toast.makeText(this, R.string.invalid_transcript, Toast.LENGTH_LONG).show()
             return
         }
@@ -99,7 +104,7 @@ class StudentVerificationActivity : AppCompatActivity() {
 
     private fun selectTranscript(uri: Uri) {
         val mimeType = contentResolver.getType(uri).orEmpty()
-        if (mimeType !in ALLOWED_TYPES) {
+        if (mimeType !in DocumentSecurity.allowedMimeTypes) {
             Toast.makeText(this, R.string.invalid_transcript_type, Toast.LENGTH_LONG).show()
             return
         }
@@ -111,8 +116,13 @@ class StudentVerificationActivity : AppCompatActivity() {
             val size = if (sizeIndex >= 0) cursor.getLong(sizeIndex) else 0L
             name to size
         }
-        if (details != null && details.second > MAX_SIZE) {
+        if (details != null && details.second > DocumentSecurity.MAX_TRANSCRIPT_BYTES) {
             Toast.makeText(this, R.string.transcript_too_large, Toast.LENGTH_LONG).show()
+            return
+        }
+        val displayName = details?.first ?: uri.lastPathSegment.orEmpty()
+        if (!DocumentSecurity.fileNameMatchesMime(displayName, mimeType)) {
+            Toast.makeText(this, R.string.invalid_transcript_extension, Toast.LENGTH_LONG).show()
             return
         }
         transcriptUri = uri
@@ -130,34 +140,15 @@ class StudentVerificationActivity : AppCompatActivity() {
                 val count = input.read(buffer)
                 if (count < 0) break
                 total += count
-                if (total > MAX_SIZE) return null
+                if (total > DocumentSecurity.MAX_TRANSCRIPT_BYTES) return null
                 output.write(buffer, 0, count)
             }
             output.toByteArray()
         }
     }.getOrNull()
 
-    private fun hasValidSignature(bytes: ByteArray, contentType: String): Boolean {
-        val pdf = bytes.size >= 5 && bytes.copyOfRange(0, 5).toString(Charsets.US_ASCII) == "%PDF-"
-        val jpeg = bytes.size >= 3 && bytes[0] == 0xFF.toByte() &&
-            bytes[1] == 0xD8.toByte() && bytes[2] == 0xFF.toByte()
-        val pngHeader = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
-        val png = bytes.size >= pngHeader.size &&
-            bytes.copyOfRange(0, pngHeader.size).contentEquals(pngHeader)
-        return when (contentType) {
-            "application/pdf" -> pdf
-            "image/jpeg" -> jpeg
-            "image/png" -> png
-            else -> false
-        }
-    }
-
     private fun sha256(value: String): String = MessageDigest.getInstance("SHA-256")
         .digest(value.toByteArray(Charsets.UTF_8))
         .joinToString("") { "%02x".format(it) }
 
-    companion object {
-        private const val MAX_SIZE = 250L * 1024L
-        private val ALLOWED_TYPES = setOf("application/pdf", "image/jpeg", "image/png")
-    }
 }

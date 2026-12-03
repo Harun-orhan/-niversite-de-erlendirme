@@ -5,6 +5,7 @@ import android.widget.TextView
 import android.content.Intent
 import android.graphics.Typeface
 import android.widget.LinearLayout
+import android.widget.Toast
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
@@ -14,7 +15,7 @@ import java.util.Locale
 
 class CourseDetailActivity : AppCompatActivity() {
     private var courseKey: String = ""
-    private var hasStudentEvidence = false
+    private var verificationStatus: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,35 +39,43 @@ class CourseDetailActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvCourseInstructor).text = instructor
         findViewById<TextView>(R.id.tvCourseTerm).text = term
         findViewById<MaterialButton>(R.id.btnEvaluate).setOnClickListener {
-            if (!hasStudentEvidence) {
-                startActivity(Intent(this, StudentVerificationActivity::class.java))
-                return@setOnClickListener
+            StudentScope.check(university, department) { allowed ->
+                if (!allowed) {
+                    Toast.makeText(this, R.string.student_scope_mismatch, Toast.LENGTH_LONG).show()
+                    return@check
+                }
+                StudentVerificationGate.proceed(this, verificationStatus) {
+                    startActivity(
+                        Intent(this, EvaluationActivity::class.java)
+                            .putExtra(EvaluationActivity.EXTRA_UNIVERSITY, university)
+                            .putExtra(EvaluationActivity.EXTRA_DEPARTMENT, department)
+                            .putExtra(EvaluationActivity.EXTRA_COURSE_CODE, code)
+                            .putExtra(EvaluationActivity.EXTRA_COURSE_TITLE, title)
+                            .putExtra(EvaluationActivity.EXTRA_INSTRUCTOR, instructor)
+                            .putExtra(EvaluationActivity.EXTRA_TERM, term)
+                    )
+                }
             }
-            startActivity(
-                Intent(this, EvaluationActivity::class.java)
-                    .putExtra(EvaluationActivity.EXTRA_UNIVERSITY, university)
-                    .putExtra(EvaluationActivity.EXTRA_DEPARTMENT, department)
-                    .putExtra(EvaluationActivity.EXTRA_COURSE_CODE, code)
-                    .putExtra(EvaluationActivity.EXTRA_COURSE_TITLE, title)
-                    .putExtra(EvaluationActivity.EXTRA_INSTRUCTOR, instructor)
-                    .putExtra(EvaluationActivity.EXTRA_TERM, term)
-            )
         }
         findViewById<MaterialButton>(R.id.btnRequestCorrection).setOnClickListener {
-            if (!hasStudentEvidence) {
-                startActivity(Intent(this, StudentVerificationActivity::class.java))
-                return@setOnClickListener
+            StudentScope.check(university, department) { allowed ->
+                if (!allowed) {
+                    Toast.makeText(this, R.string.student_scope_mismatch, Toast.LENGTH_LONG).show()
+                    return@check
+                }
+                StudentVerificationGate.proceed(this, verificationStatus) {
+                    startActivity(
+                        Intent(this, CorrectionRequestActivity::class.java)
+                            .putExtra(CorrectionRequestActivity.EXTRA_UNIVERSITY, university)
+                            .putExtra(CorrectionRequestActivity.EXTRA_DEPARTMENT, department)
+                            .putExtra(CorrectionRequestActivity.EXTRA_CLASS_YEAR, classYear)
+                            .putExtra(CorrectionRequestActivity.EXTRA_COURSE_CODE, code)
+                            .putExtra(CorrectionRequestActivity.EXTRA_COURSE_TITLE, title)
+                            .putExtra(CorrectionRequestActivity.EXTRA_LISTED_INSTRUCTOR, instructor)
+                            .putExtra(CorrectionRequestActivity.EXTRA_TERM, term)
+                    )
+                }
             }
-            startActivity(
-                Intent(this, CorrectionRequestActivity::class.java)
-                    .putExtra(CorrectionRequestActivity.EXTRA_UNIVERSITY, university)
-                    .putExtra(CorrectionRequestActivity.EXTRA_DEPARTMENT, department)
-                    .putExtra(CorrectionRequestActivity.EXTRA_CLASS_YEAR, classYear)
-                    .putExtra(CorrectionRequestActivity.EXTRA_COURSE_CODE, code)
-                    .putExtra(CorrectionRequestActivity.EXTRA_COURSE_TITLE, title)
-                    .putExtra(CorrectionRequestActivity.EXTRA_LISTED_INSTRUCTOR, instructor)
-                    .putExtra(CorrectionRequestActivity.EXTRA_TERM, term)
-            )
         }
         loadHistoricalOfferings(university, department, code, title, classYear)
         loadReviews()
@@ -79,27 +88,36 @@ class CourseDetailActivity : AppCompatActivity() {
     }
 
     private fun refreshStudentActions() {
-        val email = FirebaseAuth.getInstance().currentUser?.email.orEmpty()
+        val user = FirebaseAuth.getInstance().currentUser
+        val email = user?.email.orEmpty()
         if (email.isBlank()) {
-            updateStudentActionButtons(false)
+            updateStudentActionButtons(null)
             return
         }
         FirebaseFirestore.getInstance().collection("studentVerificationDocuments")
             .document(ReviewKeys.emailHash(email))
             .get()
             .addOnSuccessListener {
-                updateStudentActionButtons(it.exists() && it.getString("status") == "approved")
+                updateStudentActionButtons(StudentVerificationGate.statusOf(it, user!!.uid))
             }
-            .addOnFailureListener { updateStudentActionButtons(false) }
+            .addOnFailureListener { updateStudentActionButtons(null) }
     }
 
-    private fun updateStudentActionButtons(hasEvidence: Boolean) {
-        hasStudentEvidence = hasEvidence
+    private fun updateStudentActionButtons(status: String?) {
+        verificationStatus = status
         findViewById<MaterialButton>(R.id.btnEvaluate).setText(
-            if (hasEvidence) R.string.evaluate_button else R.string.verify_to_evaluate
+            when (status) {
+                "approved" -> R.string.evaluate_button
+                "pending" -> R.string.student_verification_pending
+                else -> R.string.verify_to_evaluate
+            }
         )
         findViewById<MaterialButton>(R.id.btnRequestCorrection).setText(
-            if (hasEvidence) R.string.request_instructor_correction else R.string.verify_to_request
+            when (status) {
+                "approved" -> R.string.request_instructor_correction
+                "pending" -> R.string.student_verification_pending
+                else -> R.string.verify_to_request
+            }
         )
     }
 

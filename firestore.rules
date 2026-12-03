@@ -46,6 +46,28 @@ service cloud.firestore {
       return /databases/$(database)/documents/studentVerificationDocuments/$(emailHash());
     }
 
+    function userProfilePath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function matchesStudentUniversity(data) {
+      return exists(userProfilePath())
+             && data.university == get(userProfilePath()).data.university;
+    }
+
+    function matchesStudentDepartment(data) {
+      return matchesStudentUniversity(data)
+             && data.department == get(userProfilePath()).data.department;
+    }
+
+    function adminPath() {
+      return /databases/$(database)/documents/systemAdmins/$(emailHash());
+    }
+
+    function isAdmin() {
+      return verifiedUser() && exists(adminPath());
+    }
+
     function hasStudentEvidence() {
       return exists(studentVerificationPath())
              && get(studentVerificationPath()).data.authorUid == request.auth.uid
@@ -106,12 +128,68 @@ service cloud.firestore {
                       'department', 'studentBarcodeHash',
                       'isStudentVerified', 'createdAt'
                     ])
-                    && request.resource.data.isStudentVerified == false;
-      allow read, update, delete: if request.auth != null
-                                  && request.auth.uid == userId;
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 80
+                    && request.resource.data.surname is string
+                    && request.resource.data.surname.size() > 0
+                    && request.resource.data.surname.size() <= 80
+                    && request.resource.data.email is string
+                    && request.resource.data.email == request.auth.token.email.lower()
+                    && request.resource.data.email.size() <= 254
+                    && request.resource.data.university is string
+                    && request.resource.data.university.size() > 0
+                    && request.resource.data.university.size() <= 160
+                    && request.resource.data.department is string
+                    && request.resource.data.department.size() > 0
+                    && request.resource.data.department.size() <= 160
+                    && (
+                      !request.resource.data.keys().hasAny(['studentBarcodeHash'])
+                      || (
+                        request.resource.data.studentBarcodeHash is string
+                        && request.resource.data.studentBarcodeHash.size() == 64
+                      )
+                    )
+                    && request.resource.data.isStudentVerified == false
+                    && request.resource.data.createdAt == request.time;
+      allow read: if (request.auth != null && request.auth.uid == userId) || isAdmin();
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'name', 'surname'
+                    ])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 80
+                    && request.resource.data.surname is string
+                    && request.resource.data.surname.size() > 0
+                    && request.resource.data.surname.size() <= 80;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /systemAdmins/{adminId} {
+      allow get: if verifiedUser() && adminId == emailHash();
+      allow list, update, delete: if false;
+      // İlk yönetici yalnızca doğrulanmış kurucu e-posta özetiyle bir kez kaydolur.
+      allow create: if verifiedUser()
+                    && adminId == emailHash()
+                    && adminId == '195a1c56aec45544163f2c32b68ee72cfa8338a960a962808aa88d793f3fb3a7'
+                    && request.resource.data.keys().hasOnly([
+                      'emailHash', 'createdByUid', 'createdAt'
+                    ])
+                    && request.resource.data.emailHash == adminId
+                    && request.resource.data.createdByUid == request.auth.uid
+                    && request.resource.data.createdAt == request.time;
     }
 
     match /universities/{universityId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // YÖK Atlas programları yönetici aktarımıyla burada önbelleğe alınabilir.
+    // Mobil istemci yalnızca okur; veri değişikliği konsol/arka uç tarafından yapılır.
+    match /departments/{departmentId} {
       allow read: if request.auth != null;
       allow write: if false;
     }
@@ -120,6 +198,7 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if verifiedUser()
                     && hasStudentEvidence()
+                    && matchesStudentDepartment(request.resource.data)
                     && reviewId == expectedReviewId(request.resource.data)
                     && request.resource.data.keys().hasOnly([
                       'authorUid', 'courseKey', 'university', 'department',
@@ -160,6 +239,7 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if verifiedUser()
                     && hasStudentEvidence()
+                    && matchesStudentUniversity(request.resource.data)
                     && reviewId == expectedUniversityReviewId(request.resource.data)
                     && request.resource.data.keys().hasOnly([
                       'authorUid', 'universityKey', 'university',
@@ -183,8 +263,8 @@ service cloud.firestore {
     match /studentVerificationDocuments/{documentId} {
       // Kullanıcı kendi e-posta özetine ait belgenin varlığını güvenle
       // kontrol edebilir; belge henüz yokken de get isteği reddedilmez.
-      allow get: if emailUser() && documentId == emailHash();
-      allow list: if false;
+      allow get: if (emailUser() && documentId == emailHash()) || isAdmin();
+      allow list: if isAdmin();
       allow create: if emailUser()
                     && documentId == emailHash()
                     && request.resource.data.keys().hasOnly([
@@ -207,7 +287,52 @@ service cloud.firestore {
                     && request.resource.data.privacyConfirmed == true
                     && request.resource.data.status == 'pending'
                     && request.resource.data.createdAt == request.time;
-      allow update, delete: if false;
+      // Aynı e-posta ile yeniden oluşturulan hesap eski belgeyle otomatik
+      // doğrulanmaz. Eski kayıt korunur ve uygulama yeniden belge yüklemeyi açar.
+      allow update: if verifiedUser()
+                    && documentId == emailHash()
+                    && resource.data.authorUid != request.auth.uid
+                    && request.resource.data.authorUid == request.auth.uid
+                    && request.resource.data.status == 'resubmission_required'
+                    && request.resource.data.relinkedAt == request.time
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'authorUid', 'status', 'relinkedAt'
+                    ]);
+      // Yeniden kayıt veya ret sonrasında kullanıcı yeni belge gönderebilir.
+      allow update: if verifiedUser()
+                    && documentId == emailHash()
+                    && resource.data.authorUid == request.auth.uid
+                    && resource.data.status in ['resubmission_required', 'rejected']
+                    && request.resource.data.keys().hasOnly([
+                      'authorUid', 'studentBarcodeHash', 'transcriptBase64',
+                      'transcriptContentType', 'transcriptSizeBytes',
+                      'privacyConfirmed', 'status', 'createdAt'
+                    ])
+                    && request.resource.data.authorUid == request.auth.uid
+                    && request.resource.data.studentBarcodeHash is string
+                    && request.resource.data.studentBarcodeHash.size() == 64
+                    && request.resource.data.transcriptBase64 is string
+                    && request.resource.data.transcriptBase64.size() > 0
+                    && request.resource.data.transcriptBase64.size() <= 341336
+                    && request.resource.data.transcriptContentType in [
+                      'application/pdf', 'image/jpeg', 'image/png'
+                    ]
+                    && request.resource.data.transcriptSizeBytes is int
+                    && request.resource.data.transcriptSizeBytes > 0
+                    && request.resource.data.transcriptSizeBytes <= 256000
+                    && request.resource.data.privacyConfirmed == true
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.createdAt == request.time;
+      // Yönetici yalnızca inceleme sonucunu değiştirebilir; belge içeriğine dokunamaz.
+      allow update: if isAdmin()
+                    && resource.data.status == 'pending'
+                    && request.resource.data.status in ['approved', 'rejected']
+                    && request.resource.data.reviewedBy == request.auth.uid
+                    && request.resource.data.reviewedAt == request.time
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'status', 'reviewedBy', 'reviewedAt'
+                    ]);
+      allow delete: if false;
     }
 
     match /courseCatalog/{courseId} {
@@ -228,6 +353,7 @@ service cloud.firestore {
                   && resource.data.authorUid == request.auth.uid;
       allow create, update: if verifiedUser()
                             && uploadsEnabled()
+                            && matchesStudentDepartment(request.resource.data)
                             && requestId == emailHash()
                             && request.resource.data.keys().hasOnly([
                               'authorUid', 'university', 'department', 'courseCode',
@@ -273,6 +399,7 @@ service cloud.firestore {
       allow create, update: if verifiedUser()
                             && uploadsEnabled()
                             && hasStudentEvidence()
+                            && matchesStudentDepartment(request.resource.data)
                             && requestId == expectedCorrectionId(request.resource.data)
                             && request.resource.data.keys().hasOnly([
                               'authorUid', 'evidenceDocumentId', 'requestType',

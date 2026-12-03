@@ -19,6 +19,15 @@
             app:backgroundTint="@android:color/transparent"
             app:strokeColor="@color/primary_green"
             app:strokeWidth="1dp" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAdminVerification"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/admin_verification_button"
+            android:textAllCaps="false"
+            android:visibility="gone"
+            app:backgroundTint="@color/primary_green" />
         <org.maplibre.android.maps.MapView
             android:id="@+id/turkeyMap"
             android:layout_width="match_parent"

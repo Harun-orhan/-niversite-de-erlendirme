@@ -7,6 +7,7 @@ import android.provider.OpenableColumns
 import android.util.Base64
 import android.util.Patterns
 import android.widget.CheckBox
+import android.widget.ArrayAdapter
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -18,12 +19,17 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import java.security.MessageDigest
 import java.io.ByteArrayOutputStream
 
 class MainActivity : AppCompatActivity() {
     private var transcriptUri: Uri? = null
     private var transcriptMimeType: String = ""
+    private lateinit var universityCatalog: UniversityCatalog
+    private lateinit var departmentService: YokAtlasCatalogService
+    private var selectedUniversity: UniversityCatalog.Entry? = null
+    private var selectedDepartment: String? = null
 
     private val transcriptPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -34,6 +40,9 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        universityCatalog = UniversityCatalog(this)
+        departmentService = YokAtlasCatalogService(this)
+        setupAcademicSelectors()
 
         findViewById<MaterialButton>(R.id.btnCreateAccount).setOnClickListener {
             validateRegistrationForm()
@@ -42,6 +51,52 @@ class MainActivity : AppCompatActivity() {
             transcriptPicker.launch(arrayOf("application/pdf", "image/jpeg", "image/png"))
         }
         findViewById<TextView>(R.id.tvLogin).setOnClickListener { finish() }
+    }
+
+    private fun setupAcademicSelectors() {
+        val universityInput = findViewById<MaterialAutoCompleteTextView>(R.id.etUniversity)
+        val departmentInput = findViewById<MaterialAutoCompleteTextView>(R.id.etDepartment)
+        val universities = universityCatalog.all()
+        universityInput.setAdapter(
+            ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, universities.map { it.name })
+        )
+        universityInput.setOnItemClickListener { _, _, position, _ ->
+            val selectedName = universityInput.adapter.getItem(position).toString()
+            val entry = universityCatalog.exactEntry(selectedName) ?: return@setOnItemClickListener
+            selectedUniversity = entry
+            universityInput.setText(entry.name, false)
+            findViewById<TextInputLayout>(R.id.tilUniversity).error = null
+            selectedDepartment = null
+            departmentInput.setText("", false)
+            departmentInput.isEnabled = false
+            departmentInput.hint = getString(R.string.registration_departments_loading)
+            departmentService.loadDepartments(
+                entry.yokId,
+                onSuccess = { departments ->
+                    val names = departments.map { it.name }.distinct().sorted()
+                    departmentInput.setAdapter(
+                        ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, names)
+                    )
+                    departmentInput.isEnabled = names.isNotEmpty()
+                    departmentInput.hint = getString(
+                        if (names.isEmpty()) R.string.registration_no_departments
+                        else R.string.register_department
+                    )
+                    if (names.isNotEmpty()) departmentInput.showDropDown()
+                },
+                onError = {
+                    departmentInput.isEnabled = false
+                    departmentInput.hint = getString(R.string.registration_departments_failed)
+                }
+            )
+        }
+        universityInput.setOnClickListener { universityInput.showDropDown() }
+        departmentInput.setOnItemClickListener { _, _, position, _ ->
+            selectedDepartment = departmentInput.adapter.getItem(position).toString()
+            departmentInput.setText(selectedDepartment, false)
+            findViewById<TextInputLayout>(R.id.tilDepartment).error = null
+        }
+        departmentInput.setOnClickListener { departmentInput.showDropDown() }
     }
 
     private fun validateRegistrationForm() {
@@ -57,19 +112,50 @@ class MainActivity : AppCompatActivity() {
         var isValid = true
         fields.forEach { (layoutId, editTextId, labelId) ->
             val layout = findViewById<TextInputLayout>(layoutId)
-            val value = findViewById<TextInputEditText>(editTextId).text?.toString()?.trim().orEmpty()
+            val value = findViewById<TextView>(editTextId).text?.toString()?.trim().orEmpty()
             layout.error = if (value.isBlank()) getString(R.string.error_required, getString(labelId)) else null
             if (value.isBlank()) isValid = false
         }
 
         val email = findViewById<TextInputEditText>(R.id.etEmail).text?.toString()?.trim().orEmpty()
-        if (email.isNotBlank() && !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+        if (email.isNotBlank() &&
+            (!Patterns.EMAIL_ADDRESS.matcher(email).matches() ||
+                email.length > SecurityValidators.MAX_EMAIL)
+        ) {
             findViewById<TextInputLayout>(R.id.tilEmail).error = getString(R.string.error_email)
             isValid = false
         }
 
+        listOf(R.id.tilName to R.id.etName, R.id.tilSurname to R.id.etSurname).forEach {
+            (layoutId, inputId) ->
+            val value = valueOf(inputId)
+            if (!SecurityValidators.isSafeSingleLine(value, SecurityValidators.MAX_PERSON_NAME)) {
+                findViewById<TextInputLayout>(layoutId).error = getString(R.string.error_invalid_text)
+                isValid = false
+            }
+        }
+
+        val universityInput = valueOf(R.id.etUniversity)
+        val validUniversity = selectedUniversity?.takeIf {
+            universityCatalog.normalize(it.name) == universityCatalog.normalize(universityInput)
+        }
+        if (validUniversity == null) {
+            findViewById<TextInputLayout>(R.id.tilUniversity).error =
+                getString(R.string.registration_invalid_university)
+            isValid = false
+        }
+        val departmentInput = valueOf(R.id.etDepartment)
+        if (selectedDepartment == null ||
+            universityCatalog.normalize(selectedDepartment.orEmpty()) !=
+            universityCatalog.normalize(departmentInput)
+        ) {
+            findViewById<TextInputLayout>(R.id.tilDepartment).error =
+                getString(R.string.registration_invalid_department)
+            isValid = false
+        }
+
         val password = findViewById<TextInputEditText>(R.id.etPassword).text?.toString().orEmpty()
-        if (password.isNotBlank() && password.length < 6) {
+        if (password.isNotBlank() && password.length < 8) {
             findViewById<TextInputLayout>(R.id.tilPassword).error = getString(R.string.error_password_length)
             isValid = false
         }
@@ -85,6 +171,11 @@ class MainActivity : AppCompatActivity() {
         if (wantsStudentVerification && barcode.isBlank()) {
             findViewById<TextInputLayout>(R.id.tilBarcode).error =
                 getString(R.string.verification_barcode_required)
+            isValid = false
+        }
+        if (barcode.isNotBlank() && !SecurityValidators.isValidBarcode(barcode)) {
+            findViewById<TextInputLayout>(R.id.tilBarcode).error =
+                getString(R.string.verification_barcode_invalid)
             isValid = false
         }
         if (wantsStudentVerification && !hasTranscript) {
@@ -115,7 +206,8 @@ class MainActivity : AppCompatActivity() {
             readDocumentWithinLimit(transcriptUri!!)
         } else null
         if (wantsStudentVerification &&
-            (transcriptBytes == null || !hasValidSignature(transcriptBytes, transcriptMimeType))
+            (transcriptBytes == null ||
+                !DocumentSecurity.hasValidSignature(transcriptBytes, transcriptMimeType))
         ) {
                 Toast.makeText(this, R.string.invalid_transcript, Toast.LENGTH_LONG).show()
                 return
@@ -138,8 +230,8 @@ class MainActivity : AppCompatActivity() {
                     "name" to valueOf(R.id.etName),
                     "surname" to valueOf(R.id.etSurname),
                     "email" to email.lowercase(),
-                    "university" to valueOf(R.id.etUniversity),
-                    "department" to valueOf(R.id.etDepartment),
+                    "university" to selectedUniversity!!.name,
+                    "department" to selectedDepartment!!,
                     "isStudentVerified" to false,
                     "createdAt" to FieldValue.serverTimestamp()
                 )
@@ -205,7 +297,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun selectRegistrationTranscript(uri: Uri) {
         val mimeType = contentResolver.getType(uri).orEmpty()
-        if (mimeType !in ALLOWED_TRANSCRIPT_TYPES) {
+        if (mimeType !in DocumentSecurity.allowedMimeTypes) {
             Toast.makeText(this, R.string.invalid_transcript_type, Toast.LENGTH_LONG).show()
             return
         }
@@ -217,8 +309,13 @@ class MainActivity : AppCompatActivity() {
             val size = if (sizeIndex >= 0) cursor.getLong(sizeIndex) else 0L
             name to size
         }
-        if (details != null && details.second > MAX_TRANSCRIPT_SIZE) {
+        if (details != null && details.second > DocumentSecurity.MAX_TRANSCRIPT_BYTES) {
             Toast.makeText(this, R.string.transcript_too_large, Toast.LENGTH_LONG).show()
+            return
+        }
+        val displayName = details?.first ?: uri.lastPathSegment.orEmpty()
+        if (!DocumentSecurity.fileNameMatchesMime(displayName, mimeType)) {
+            Toast.makeText(this, R.string.invalid_transcript_extension, Toast.LENGTH_LONG).show()
             return
         }
         transcriptUri = uri
@@ -236,27 +333,12 @@ class MainActivity : AppCompatActivity() {
                 val count = input.read(buffer)
                 if (count < 0) break
                 total += count
-                if (total > MAX_TRANSCRIPT_SIZE) return null
+                if (total > DocumentSecurity.MAX_TRANSCRIPT_BYTES) return null
                 output.write(buffer, 0, count)
             }
             output.toByteArray()
         }
     }.getOrNull()
-
-    private fun hasValidSignature(bytes: ByteArray, contentType: String): Boolean {
-        val isPdf = bytes.size >= 5 && bytes.copyOfRange(0, 5).toString(Charsets.US_ASCII) == "%PDF-"
-        val isJpeg = bytes.size >= 3 && bytes[0] == 0xFF.toByte() &&
-            bytes[1] == 0xD8.toByte() && bytes[2] == 0xFF.toByte()
-        val pngHeader = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
-        val isPng = bytes.size >= pngHeader.size &&
-            bytes.copyOfRange(0, pngHeader.size).contentEquals(pngHeader)
-        return when (contentType) {
-            "application/pdf" -> isPdf
-            "image/jpeg" -> isJpeg
-            "image/png" -> isPng
-            else -> false
-        }
-    }
 
     private fun restoreRegisterButton(button: MaterialButton) {
         button.isEnabled = true
@@ -264,14 +346,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun valueOf(id: Int): String =
-        findViewById<TextInputEditText>(id).text?.toString()?.trim().orEmpty()
+        findViewById<TextView>(id).text?.toString()?.trim().orEmpty()
 
     private fun sha256(value: String): String = MessageDigest.getInstance("SHA-256")
         .digest(value.toByteArray())
         .joinToString("") { "%02x".format(it) }
 
-    companion object {
-        private const val MAX_TRANSCRIPT_SIZE = 250L * 1024L
-        private val ALLOWED_TRANSCRIPT_TYPES = setOf("application/pdf", "image/jpeg", "image/png")
-    }
 }

@@ -2,7 +2,6 @@ package com.harun.universite_degerlendirme
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.widget.RatingBar
 import android.widget.TextView
 import android.widget.Toast
@@ -46,6 +45,10 @@ class UniversityEvaluationActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.university_comment_too_long, Toast.LENGTH_LONG).show()
             return
         }
+        if (SecurityValidators.hasUnsafeControls(comment)) {
+            Toast.makeText(this, R.string.error_invalid_text, Toast.LENGTH_LONG).show()
+            return
+        }
 
         val button = findViewById<MaterialButton>(R.id.btnSubmitUniversityEvaluation)
         button.isEnabled = false
@@ -61,10 +64,10 @@ class UniversityEvaluationActivity : AppCompatActivity() {
             val verificationId = ReviewKeys.emailHash(user.email.orEmpty())
             db.collection("studentVerificationDocuments").document(verificationId).get()
                 .addOnSuccessListener { verification ->
-                    if (!verification.exists() || verification.getString("status") != "approved") {
+                    val verificationStatus = StudentVerificationGate.statusOf(verification, user.uid)
+                    if (verificationStatus != "approved") {
                         restoreButton(button)
-                        Toast.makeText(this, R.string.review_student_verification_required, Toast.LENGTH_LONG).show()
-                        startActivity(Intent(this, StudentVerificationActivity::class.java))
+                        StudentVerificationGate.proceed(this, verificationStatus) {}
                         return@addOnSuccessListener
                     }
                     val universityKey = ReviewKeys.universityKey(university)
@@ -91,7 +94,7 @@ class UniversityEvaluationActivity : AppCompatActivity() {
                                     finish()
                                 }
                                 .addOnFailureListener { error ->
-                                    Log.e(TAG, "University review write failed", error)
+                                    SafeLog.error(TAG, "University review write failed", error)
                                     restoreButton(button)
                                     Toast.makeText(this, R.string.university_review_save_failed, Toast.LENGTH_LONG).show()
                                 }

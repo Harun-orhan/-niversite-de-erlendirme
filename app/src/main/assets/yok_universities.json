@@ -1,0 +1,826 @@
+[
+  {
+    "yokId": 173499,
+    "name": "Abdullah Gül Üniversitesi"
+  },
+  {
+    "yokId": 326654,
+    "name": "Acıbadem Mehmet Ali Aydınlar Üniversitesi"
+  },
+  {
+    "yokId": 385368,
+    "name": "Adana Alparslan Türkeş Bilim Ve Teknoloji Üniversitesi"
+  },
+  {
+    "yokId": 100259,
+    "name": "Adıyaman Üniversitesi"
+  },
+  {
+    "yokId": 100869,
+    "name": "Afyon Kocatepe Üniversitesi"
+  },
+  {
+    "yokId": 339999,
+    "name": "Afyonkarahisar Sağlık Bilimleri Üniversitesi"
+  },
+  {
+    "yokId": 101313,
+    "name": "Ağrı İbrahim Çeçen Üniversitesi"
+  },
+  {
+    "yokId": 202953,
+    "name": "Ahmet Yesevi Üniversitesi"
+  },
+  {
+    "yokId": 101458,
+    "name": "Akdeniz Üniversitesi"
+  },
+  {
+    "yokId": 102005,
+    "name": "Aksaray Üniversitesi"
+  },
+  {
+    "yokId": 274883,
+    "name": "Alanya Alaaddin Keykubat Üniversitesi"
+  },
+  {
+    "yokId": 447835,
+    "name": "Alanya Üniversitesi"
+  },
+  {
+    "yokId": 326019,
+    "name": "Altınbaş Üniversitesi"
+  },
+  {
+    "yokId": 102198,
+    "name": "Amasya Üniversitesi"
+  },
+  {
+    "yokId": 102261,
+    "name": "Anadolu Üniversitesi"
+  },
+  {
+    "yokId": 411762,
+    "name": "Ankara Bilim Üniversitesi"
+  },
+  {
+    "yokId": 339985,
+    "name": "Ankara Hacı Bayram Veli Üniversitesi"
+  },
+  {
+    "yokId": 340001,
+    "name": "Ankara Medipol Üniversitesi"
+  },
+  {
+    "yokId": 324993,
+    "name": "Ankara Müzik ve Güzel Sanatlar Üniversitesi"
+  },
+  {
+    "yokId": 232846,
+    "name": "Ankara Sosyal Bilimler Üniversitesi"
+  },
+  {
+    "yokId": 102738,
+    "name": "Ankara Üniversitesi"
+  },
+  {
+    "yokId": 311737,
+    "name": "Ankara Yıldırım Beyazıt Üniversitesi"
+  },
+  {
+    "yokId": 447662,
+    "name": "Antalya Belek Üniversitesi"
+  },
+  {
+    "yokId": 327022,
+    "name": "Antalya Bilim Üniversitesi"
+  },
+  {
+    "yokId": 103400,
+    "name": "Ardahan Üniversitesi"
+  },
+  {
+    "yokId": 103443,
+    "name": "Artvin Çoruh Üniversitesi"
+  },
+  {
+    "yokId": 255896,
+    "name": "Ataşehir Adıgüzel Meslek Yüksekokulu"
+  },
+  {
+    "yokId": 103545,
+    "name": "Atatürk Üniversitesi"
+  },
+  {
+    "yokId": 104090,
+    "name": "Atılım Üniversitesi"
+  },
+  {
+    "yokId": 205351,
+    "name": "Avrasya Üniversitesi"
+  },
+  {
+    "yokId": 364158,
+    "name": "Aydın Adnan Menderes Üniversitesi"
+  },
+  {
+    "yokId": 104140,
+    "name": "Bahçeşehir Üniversitesi"
+  },
+  {
+    "yokId": 104213,
+    "name": "Balıkesir Üniversitesi"
+  },
+  {
+    "yokId": 274881,
+    "name": "Bandırma Onyedi Eylül Üniversitesi"
+  },
+  {
+    "yokId": 104578,
+    "name": "Bartın Üniversitesi"
+  },
+  {
+    "yokId": 104628,
+    "name": "Başkent Üniversitesi"
+  },
+  {
+    "yokId": 104803,
+    "name": "Batman Üniversitesi"
+  },
+  {
+    "yokId": 104922,
+    "name": "Bayburt Üniversitesi"
+  },
+  {
+    "yokId": 306383,
+    "name": "Beykoz Üniversitesi"
+  },
+  {
+    "yokId": 163894,
+    "name": "Bezmialem Vakıf Üniversitesi"
+  },
+  {
+    "yokId": 105024,
+    "name": "Bilecik Şeyh Edebali Üniversitesi"
+  },
+  {
+    "yokId": 105196,
+    "name": "Bingöl Üniversitesi"
+  },
+  {
+    "yokId": 251241,
+    "name": "Biruni Üniversitesi"
+  },
+  {
+    "yokId": 105248,
+    "name": "Bitlis Eren Üniversitesi"
+  },
+  {
+    "yokId": 105322,
+    "name": "Boğaziçi Üniversitesi"
+  },
+  {
+    "yokId": 341799,
+    "name": "Bolu Abant İzzet Baysal Üniversitesi"
+  },
+  {
+    "yokId": 355074,
+    "name": "Burdur Mehmet Akif Ersoy Üniversitesi"
+  },
+  {
+    "yokId": 173494,
+    "name": "Bursa Teknik Üniversitesi"
+  },
+  {
+    "yokId": 362386,
+    "name": "Bursa Uludağ Üniversitesi"
+  },
+  {
+    "yokId": 106499,
+    "name": "Çağ Üniversitesi"
+  },
+  {
+    "yokId": 106545,
+    "name": "Çanakkale Onsekiz Mart Üniversitesi"
+  },
+  {
+    "yokId": 107012,
+    "name": "Çankaya Üniversitesi"
+  },
+  {
+    "yokId": 107056,
+    "name": "Çankırı Karatekin Üniversitesi"
+  },
+  {
+    "yokId": 107211,
+    "name": "Çukurova Üniversitesi"
+  },
+  {
+    "yokId": 384591,
+    "name": "Demiroğlu Bilim Üniversitesi"
+  },
+  {
+    "yokId": 107723,
+    "name": "Dicle Üniversitesi"
+  },
+  {
+    "yokId": 108112,
+    "name": "Doğuş Üniversitesi"
+  },
+  {
+    "yokId": 108163,
+    "name": "Dokuz Eylül Üniversitesi"
+  },
+  {
+    "yokId": 109110,
+    "name": "Düzce Üniversitesi"
+  },
+  {
+    "yokId": 109290,
+    "name": "Ege Üniversitesi"
+  },
+  {
+    "yokId": 109868,
+    "name": "Erciyes Üniversitesi"
+  },
+  {
+    "yokId": 370189,
+    "name": "Erzincan Binali Yıldırım Üniversitesi"
+  },
+  {
+    "yokId": 173495,
+    "name": "Erzurum Teknik Üniversitesi"
+  },
+  {
+    "yokId": 110538,
+    "name": "Eskişehir Osmangazi Üniversitesi"
+  },
+  {
+    "yokId": 339997,
+    "name": "Eskişehir Teknik Üniversitesi"
+  },
+  {
+    "yokId": 163897,
+    "name": "Fatih Sultan Mehmet Vakıf Üniversitesi"
+  },
+  {
+    "yokId": 310017,
+    "name": "Fenerbahçe Üniversitesi"
+  },
+  {
+    "yokId": 110987,
+    "name": "Fırat Üniversitesi"
+  },
+  {
+    "yokId": 111395,
+    "name": "Galatasaray Üniversitesi"
+  },
+  {
+    "yokId": 133520,
+    "name": "Gazi Üniversitesi"
+  },
+  {
+    "yokId": 384577,
+    "name": "Gaziantep İslam Bilim ve Teknoloji Üniversitesi"
+  },
+  {
+    "yokId": 112080,
+    "name": "Gaziantep Üniversitesi"
+  },
+  {
+    "yokId": 260621,
+    "name": "Gebze Teknik Üniversitesi"
+  },
+  {
+    "yokId": 112836,
+    "name": "Giresun Üniversitesi"
+  },
+  {
+    "yokId": 113023,
+    "name": "Gümüşhane Üniversitesi"
+  },
+  {
+    "yokId": 113082,
+    "name": "Hacettepe Üniversitesi"
+  },
+  {
+    "yokId": 113681,
+    "name": "Hakkari Üniversitesi"
+  },
+  {
+    "yokId": 113699,
+    "name": "Haliç Üniversitesi"
+  },
+  {
+    "yokId": 113746,
+    "name": "Harran Üniversitesi"
+  },
+  {
+    "yokId": 138586,
+    "name": "Hasan Kalyoncu Üniversitesi"
+  },
+  {
+    "yokId": 367208,
+    "name": "Hatay Mustafa Kemal Üniversitesi"
+  },
+  {
+    "yokId": 114218,
+    "name": "Hitit Üniversitesi"
+  },
+  {
+    "yokId": 114315,
+    "name": "Iğdır Üniversitesi"
+  },
+  {
+    "yokId": 339998,
+    "name": "Isparta Uygulamalı Bilimler Üniversitesi"
+  },
+  {
+    "yokId": 114385,
+    "name": "Işık Üniversitesi"
+  },
+  {
+    "yokId": 274887,
+    "name": "İbn Haldun Üniversitesi"
+  },
+  {
+    "yokId": 105118,
+    "name": "İhsan Doğramacı Bilkent Üniversitesi"
+  },
+  {
+    "yokId": 114436,
+    "name": "İnönü Üniversitesi"
+  },
+  {
+    "yokId": 274882,
+    "name": "İskenderun Teknik Üniversitesi"
+  },
+  {
+    "yokId": 163900,
+    "name": "İstanbul 29 Mayıs Üniversitesi"
+  },
+  {
+    "yokId": 114773,
+    "name": "İstanbul Arel Üniversitesi"
+  },
+  {
+    "yokId": 339995,
+    "name": "İstanbul Atlas Üniversitesi"
+  },
+  {
+    "yokId": 114827,
+    "name": "İstanbul Aydın Üniversitesi"
+  },
+  {
+    "yokId": 448766,
+    "name": "İstanbul Beykent Üniversitesi"
+  },
+  {
+    "yokId": 114907,
+    "name": "İstanbul Bilgi Üniversitesi"
+  },
+  {
+    "yokId": 241174,
+    "name": "İstanbul Esenyurt Üniversitesi"
+  },
+  {
+    "yokId": 391144,
+    "name": "İstanbul Galata Üniversitesi"
+  },
+  {
+    "yokId": 315098,
+    "name": "İstanbul Gedik Üniversitesi"
+  },
+  {
+    "yokId": 130959,
+    "name": "İstanbul Gelişim Üniversitesi"
+  },
+  {
+    "yokId": 302687,
+    "name": "İstanbul Kent Üniversitesi"
+  },
+  {
+    "yokId": 115022,
+    "name": "İstanbul Kültür Üniversitesi"
+  },
+  {
+    "yokId": 173496,
+    "name": "İstanbul Medeniyet Üniversitesi"
+  },
+  {
+    "yokId": 163888,
+    "name": "İstanbul Medipol Üniversitesi"
+  },
+  {
+    "yokId": 447904,
+    "name": "İstanbul Nişantaşı Üniversitesi"
+  },
+  {
+    "yokId": 360777,
+    "name": "İstanbul Okan Üniversitesi"
+  },
+  {
+    "yokId": 274886,
+    "name": "İstanbul Rumeli Üniversitesi"
+  },
+  {
+    "yokId": 163898,
+    "name": "İstanbul Sabahattin Zaim Üniversitesi"
+  },
+  {
+    "yokId": 432690,
+    "name": "İstanbul Sağlık ve Sosyal Bilimler Meslek Yüksekokulu"
+  },
+  {
+    "yokId": 410560,
+    "name": "İstanbul Sağlık ve Teknoloji Üniversitesi"
+  },
+  {
+    "yokId": 220121,
+    "name": "İstanbul Şişli Meslek Yüksekokulu"
+  },
+  {
+    "yokId": 115069,
+    "name": "İstanbul Teknik Üniversitesi"
+  },
+  {
+    "yokId": 115335,
+    "name": "İstanbul Ticaret Üniversitesi"
+  },
+  {
+    "yokId": 440213,
+    "name": "İstanbul Topkapı Üniversitesi"
+  },
+  {
+    "yokId": 115373,
+    "name": "İstanbul Üniversitesi"
+  },
+  {
+    "yokId": 339984,
+    "name": "İstanbul Üniversitesi-Cerrahpaşa"
+  },
+  {
+    "yokId": 315415,
+    "name": "İstanbul Yeni Yüzyıl Üniversitesi"
+  },
+  {
+    "yokId": 274888,
+    "name": "İstinye Üniversitesi"
+  },
+  {
+    "yokId": 302686,
+    "name": "İzmir Bakırçay Üniversitesi"
+  },
+  {
+    "yokId": 302685,
+    "name": "İzmir Demokrasi Üniversitesi"
+  },
+  {
+    "yokId": 116147,
+    "name": "İzmir Ekonomi Üniversitesi"
+  },
+  {
+    "yokId": 173498,
+    "name": "İzmir Katip Çelebi Üniversitesi"
+  },
+  {
+    "yokId": 472297,
+    "name": "İzmir Konak Meslek Yüksekokulu"
+  },
+  {
+    "yokId": 339996,
+    "name": "İzmir Tınaztepe Üniversitesi"
+  },
+  {
+    "yokId": 116281,
+    "name": "Kadir Has Üniversitesi"
+  },
+  {
+    "yokId": 116345,
+    "name": "Kafkas Üniversitesi"
+  },
+  {
+    "yokId": 339994,
+    "name": "Kahramanmaraş İstiklal Üniversitesi"
+  },
+  {
+    "yokId": 116608,
+    "name": "Kahramanmaraş Sütçü İmam Üniversitesi"
+  },
+  {
+    "yokId": 325756,
+    "name": "Kapadokya Üniversitesi"
+  },
+  {
+    "yokId": 116950,
+    "name": "Karabük Üniversitesi"
+  },
+  {
+    "yokId": 117127,
+    "name": "Karadeniz Teknik Üniversitesi"
+  },
+  {
+    "yokId": 117553,
+    "name": "Karamanoğlu Mehmetbey Üniversitesi"
+  },
+  {
+    "yokId": 117673,
+    "name": "Kastamonu Üniversitesi"
+  },
+  {
+    "yokId": 339993,
+    "name": "Kayseri Üniversitesi"
+  },
+  {
+    "yokId": 117803,
+    "name": "Kırıkkale Üniversitesi"
+  },
+  {
+    "yokId": 118122,
+    "name": "Kırklareli Üniversitesi"
+  },
+  {
+    "yokId": 354265,
+    "name": "Kırşehir Ahi Evran Üniversitesi"
+  },
+  {
+    "yokId": 118186,
+    "name": "Kilis 7 Aralık Üniversitesi"
+  },
+  {
+    "yokId": 411763,
+    "name": "Kocaeli Sağlık ve Teknoloji Üniversitesi"
+  },
+  {
+    "yokId": 118239,
+    "name": "Kocaeli Üniversitesi"
+  },
+  {
+    "yokId": 118853,
+    "name": "Koç Üniversitesi"
+  },
+  {
+    "yokId": 241176,
+    "name": "Konya Gıda ve Tarım Üniversitesi"
+  },
+  {
+    "yokId": 339979,
+    "name": "Konya Teknik Üniversitesi"
+  },
+  {
+    "yokId": 166433,
+    "name": "KTO-Karatay Üniversitesi"
+  },
+  {
+    "yokId": 351149,
+    "name": "Kütahya Dumlupınar Üniversitesi"
+  },
+  {
+    "yokId": 339982,
+    "name": "Kütahya Sağlık Bilimleri Üniversitesi"
+  },
+  {
+    "yokId": 332474,
+    "name": "Lokman Hekim Üniversitesi"
+  },
+  {
+    "yokId": 339983,
+    "name": "Malatya Turgut Özal Üniversitesi"
+  },
+  {
+    "yokId": 118883,
+    "name": "Maltepe Üniversitesi"
+  },
+  {
+    "yokId": 315839,
+    "name": "Manisa Celal Bayar Üniversitesi"
+  },
+  {
+    "yokId": 118994,
+    "name": "Mardin Artuklu Üniversitesi"
+  },
+  {
+    "yokId": 119094,
+    "name": "Marmara Üniversitesi"
+  },
+  {
+    "yokId": 215913,
+    "name": "MEF Üniversitesi"
+  },
+  {
+    "yokId": 119917,
+    "name": "Mersin Üniversitesi"
+  },
+  {
+    "yokId": 120301,
+    "name": "Mimar Sinan Güzel Sanatlar Üniversitesi"
+  },
+  {
+    "yokId": 442563,
+    "name": "Mudanya Üniversitesi"
+  },
+  {
+    "yokId": 120444,
+    "name": "Muğla Sıtkı Koçman Üniversitesi"
+  },
+  {
+    "yokId": 307919,
+    "name": "Munzur Üniversitesi"
+  },
+  {
+    "yokId": 121164,
+    "name": "Muş Alparslan Üniversitesi"
+  },
+  {
+    "yokId": 173500,
+    "name": "Necmettin Erbakan Üniversitesi"
+  },
+  {
+    "yokId": 246224,
+    "name": "Nevşehir Hacı Bektaş Veli Üniversitesi"
+  },
+  {
+    "yokId": 306556,
+    "name": "Niğde Ömer Halisdemir Üniversitesi"
+  },
+  {
+    "yokId": 163891,
+    "name": "Nuh Naci Yazgan Üniversitesi"
+  },
+  {
+    "yokId": 121946,
+    "name": "Ondokuz Mayıs Üniversitesi"
+  },
+  {
+    "yokId": 122395,
+    "name": "Ordu Üniversitesi"
+  },
+  {
+    "yokId": 122571,
+    "name": "Orta Doğu Teknik Üniversitesi"
+  },
+  {
+    "yokId": 122735,
+    "name": "Osmaniye Korkut Ata Üniversitesi"
+  },
+  {
+    "yokId": 324992,
+    "name": "OSTİM Teknik Üniversitesi"
+  },
+  {
+    "yokId": 122827,
+    "name": "Özyeğin Üniversitesi"
+  },
+  {
+    "yokId": 122831,
+    "name": "Pamukkale Üniversitesi"
+  },
+  {
+    "yokId": 136233,
+    "name": "Piri Reis Üniversitesi"
+  },
+  {
+    "yokId": 123221,
+    "name": "Recep Tayyip Erdoğan Üniversitesi"
+  },
+  {
+    "yokId": 123400,
+    "name": "Sabancı Üniversitesi"
+  },
+  {
+    "yokId": 270121,
+    "name": "Sağlık Bilimleri Üniversitesi"
+  },
+  {
+    "yokId": 339988,
+    "name": "Sakarya Uygulamalı Bilimler Üniversitesi"
+  },
+  {
+    "yokId": 123409,
+    "name": "Sakarya Üniversitesi"
+  },
+  {
+    "yokId": 339989,
+    "name": "Samsun Üniversitesi"
+  },
+  {
+    "yokId": 123902,
+    "name": "Selçuk Üniversitesi"
+  },
+  {
+    "yokId": 124703,
+    "name": "Siirt Üniversitesi"
+  },
+  {
+    "yokId": 124805,
+    "name": "Sinop Üniversitesi"
+  },
+  {
+    "yokId": 339990,
+    "name": "Sivas Bilim Ve Teknoloji Üniversitesi"
+  },
+  {
+    "yokId": 344737,
+    "name": "Sivas Cumhuriyet Üniversitesi"
+  },
+  {
+    "yokId": 124902,
+    "name": "Süleyman Demirel Üniversitesi"
+  },
+  {
+    "yokId": 125536,
+    "name": "Şırnak Üniversitesi"
+  },
+  {
+    "yokId": 339991,
+    "name": "Tarsus Üniversitesi"
+  },
+  {
+    "yokId": 163892,
+    "name": "TED Üniversitesi"
+  },
+  {
+    "yokId": 356278,
+    "name": "Tekirdağ Namık Kemal Üniversitesi"
+  },
+  {
+    "yokId": 125552,
+    "name": "TOBB Ekonomi ve Teknoloji Üniversitesi"
+  },
+  {
+    "yokId": 367245,
+    "name": "Tokat Gaziosmanpaşa Üniversitesi"
+  },
+  {
+    "yokId": 163889,
+    "name": "Toros Üniversitesi"
+  },
+  {
+    "yokId": 339992,
+    "name": "Trabzon Üniversitesi"
+  },
+  {
+    "yokId": 125577,
+    "name": "Trakya Üniversitesi"
+  },
+  {
+    "yokId": 203267,
+    "name": "Türk Hava Kurumu Üniversitesi"
+  },
+  {
+    "yokId": 201784,
+    "name": "Türk-Alman Üniversitesi"
+  },
+  {
+    "yokId": 337118,
+    "name": "Türk-Japon Bilim ve Teknoloji Üniversitesi"
+  },
+  {
+    "yokId": 0,
+    "name": "Türkiye Uluslararası İslam, Bilim ve Teknoloji Üniversitesi"
+  },
+  {
+    "yokId": 125968,
+    "name": "Ufuk Üniversitesi"
+  },
+  {
+    "yokId": 126537,
+    "name": "Uşak Üniversitesi"
+  },
+  {
+    "yokId": 206795,
+    "name": "Üsküdar Üniversitesi"
+  },
+  {
+    "yokId": 337414,
+    "name": "Van Yüzüncü Yıl Üniversitesi"
+  },
+  {
+    "yokId": 126742,
+    "name": "Yalova Üniversitesi"
+  },
+  {
+    "yokId": 126773,
+    "name": "Yaşar Üniversitesi"
+  },
+  {
+    "yokId": 126818,
+    "name": "Yeditepe Üniversitesi"
+  },
+  {
+    "yokId": 126982,
+    "name": "Yıldız Teknik Üniversitesi"
+  },
+  {
+    "yokId": 359730,
+    "name": "Yozgat Bozok Üniversitesi"
+  },
+  {
+    "yokId": 206792,
+    "name": "Yüksek İhtisas Üniversitesi"
+  },
+  {
+    "yokId": 365890,
+    "name": "Zonguldak Bülent Ecevit Üniversitesi"
+  }
+]

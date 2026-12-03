@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.widget.RatingBar
 import android.widget.TextView
 import android.widget.Toast
-import android.util.Log
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
@@ -61,6 +60,10 @@ class EvaluationActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.review_comment_too_long, Toast.LENGTH_LONG).show()
             return
         }
+        if (SecurityValidators.hasUnsafeControls(comment)) {
+            Toast.makeText(this, R.string.error_invalid_text, Toast.LENGTH_LONG).show()
+            return
+        }
 
         val courseKey = ReviewKeys.courseKey(
             university, department, courseCode, courseTitle, instructor, term
@@ -96,10 +99,10 @@ class EvaluationActivity : AppCompatActivity() {
             db.collection("studentVerificationDocuments").document(verificationId)
                 .get()
                 .addOnSuccessListener { verification ->
-                    if (!verification.exists() || verification.getString("status") != "approved") {
+                    val verificationStatus = StudentVerificationGate.statusOf(verification, user.uid)
+                    if (verificationStatus != "approved") {
                         restoreButton(button)
-                        Toast.makeText(this, R.string.review_student_verification_required, Toast.LENGTH_LONG).show()
-                        startActivity(Intent(this, StudentVerificationActivity::class.java))
+                        StudentVerificationGate.proceed(this, verificationStatus) {}
                         return@addOnSuccessListener
                     }
                     val reviewRef = db.collection("reviews").document(reviewId)
@@ -116,28 +119,28 @@ class EvaluationActivity : AppCompatActivity() {
                                     finish()
                                 }
                                 .addOnFailureListener { error ->
-                                    Log.e("EvaluationActivity", "Review write failed", error)
+                                    SafeLog.error("EvaluationActivity", "Review write failed", error)
                                     restoreButton(button)
                                     Toast.makeText(this, R.string.review_save_failed, Toast.LENGTH_LONG).show()
                                 }
                         }.addOnFailureListener { error ->
-                            Log.e("EvaluationActivity", "Token refresh failed", error)
+                            SafeLog.error("EvaluationActivity", "Token refresh failed", error)
                             restoreButton(button)
                             Toast.makeText(this, R.string.review_save_failed, Toast.LENGTH_LONG).show()
                         }
                     }.addOnFailureListener { error ->
-                        Log.e("EvaluationActivity", "Existing review check failed", error)
+                        SafeLog.error("EvaluationActivity", "Existing review check failed", error)
                         restoreButton(button)
                         Toast.makeText(this, R.string.review_save_failed, Toast.LENGTH_LONG).show()
                     }
                 }
                 .addOnFailureListener { error ->
-                    Log.e("EvaluationActivity", "Student verification check failed", error)
+                    SafeLog.error("EvaluationActivity", "Student verification check failed", error)
                     restoreButton(button)
                     Toast.makeText(this, R.string.review_save_failed, Toast.LENGTH_LONG).show()
                 }
         }.addOnFailureListener { error ->
-            Log.e("EvaluationActivity", "User reload failed", error)
+            SafeLog.error("EvaluationActivity", "User reload failed", error)
             restoreButton(button)
             Toast.makeText(this, R.string.email_verification_check_failed, Toast.LENGTH_LONG).show()
         }

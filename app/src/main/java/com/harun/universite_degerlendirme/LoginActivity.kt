@@ -13,6 +13,8 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
 class LoginActivity : AppCompatActivity() {
+    private val attemptLimiter by lazy { LoginAttemptLimiter(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
@@ -49,6 +51,16 @@ class LoginActivity : AppCompatActivity() {
         passwordLayout.error = if (password.isBlank()) getString(R.string.error_required, getString(R.string.login_password)) else null
         if (emailLayout.error != null || passwordLayout.error != null) return
 
+        val remainingSeconds = attemptLimiter.remainingLockSeconds()
+        if (remainingSeconds > 0) {
+            Toast.makeText(
+                this,
+                getString(R.string.login_temporarily_locked, remainingSeconds),
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
         if (!isFirebaseConfigured()) return
 
         val loginButton = findViewById<MaterialButton>(R.id.btnLogin)
@@ -59,18 +71,31 @@ class LoginActivity : AppCompatActivity() {
                 loginButton.isEnabled = true
                 loginButton.setText(R.string.login_button)
                 if (task.isSuccessful) {
+                    attemptLimiter.clear()
                     val user = FirebaseAuth.getInstance().currentUser
                     if (user != null && !user.isEmailVerified) {
                         user.sendEmailVerification().addOnSuccessListener {
                             Toast.makeText(this, R.string.verification_email_resent, Toast.LENGTH_LONG).show()
                         }
+                        openDiscover()
+                    } else {
+                        StudentVerificationLinker.relinkIfNeeded { result ->
+                            if (result == StudentVerificationLinker.Result.FAILED) {
+                                Toast.makeText(this, R.string.verification_relink_failed, Toast.LENGTH_LONG).show()
+                            }
+                            openDiscover()
+                        }
                     }
-                    startActivity(Intent(this, DiscoverActivity::class.java))
-                    finish()
                 } else {
+                    attemptLimiter.recordFailure()
                     passwordLayout.error = getString(R.string.login_failed)
                 }
             }
+    }
+
+    private fun openDiscover() {
+        startActivity(Intent(this, DiscoverActivity::class.java))
+        finish()
     }
 
     private fun sendPasswordResetEmail() {
@@ -83,13 +108,9 @@ class LoginActivity : AppCompatActivity() {
         if (!isFirebaseConfigured()) return
 
         FirebaseAuth.getInstance().sendPasswordResetEmail(email)
-            .addOnCompleteListener { task ->
-                val message = if (task.isSuccessful) {
-                    R.string.password_reset_sent
-                } else {
-                    R.string.password_reset_failed
-                }
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            .addOnCompleteListener {
+                // Hesabın var olup olmadığını açıklamayarak e-posta enumeration'ını azaltır.
+                Toast.makeText(this, R.string.password_reset_requested, Toast.LENGTH_LONG).show()
             }
     }
 

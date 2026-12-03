@@ -45,6 +45,7 @@
                 android:id="@+id/etVerificationBarcode"
                 style="@style/Widget.PusulAkademi.TextInputEditText"
                 android:inputType="number"
+                android:maxLength="64"
                 android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
 

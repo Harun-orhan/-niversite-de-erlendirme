@@ -20,6 +20,11 @@ local.properties
 *.class
 *.jar
 
+# Python cache and generated catalog backups
+__pycache__/
+*.py[cod]
+tools/catalog_backup/
+
 # macOS
 .DS_Store
 

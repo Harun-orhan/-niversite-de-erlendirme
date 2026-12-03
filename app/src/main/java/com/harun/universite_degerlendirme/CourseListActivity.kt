@@ -12,7 +12,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.auth.FirebaseAuth
 
 class CourseListActivity : AppCompatActivity() {
-    private var hasStudentEvidence = false
+    private var verificationStatus: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,10 +38,14 @@ class CourseListActivity : AppCompatActivity() {
         }
 
         findViewById<MaterialButton>(R.id.btnRequestCourseAddition).setOnClickListener {
-            if (hasStudentEvidence) {
-                openCorrectionRequest(university, department, classYear)
-            } else {
-                startActivity(Intent(this, StudentVerificationActivity::class.java))
+            StudentScope.check(university, department) { allowed ->
+                if (!allowed) {
+                    Toast.makeText(this, R.string.student_scope_mismatch, Toast.LENGTH_LONG).show()
+                    return@check
+                }
+                StudentVerificationGate.proceed(this, verificationStatus) {
+                    openCorrectionRequest(university, department, classYear)
+                }
             }
         }
 
@@ -59,10 +63,11 @@ class CourseListActivity : AppCompatActivity() {
     }
 
     private fun refreshStudentAction() {
-        val email = FirebaseAuth.getInstance().currentUser?.email.orEmpty()
+        val user = FirebaseAuth.getInstance().currentUser
+        val email = user?.email.orEmpty()
         val button = findViewById<MaterialButton>(R.id.btnRequestCourseAddition)
         if (email.isBlank()) {
-            hasStudentEvidence = false
+            verificationStatus = null
             button.setText(R.string.verify_to_request)
             return
         }
@@ -70,14 +75,17 @@ class CourseListActivity : AppCompatActivity() {
             .document(ReviewKeys.emailHash(email))
             .get()
             .addOnSuccessListener {
-                hasStudentEvidence = it.exists()
+                verificationStatus = StudentVerificationGate.statusOf(it, user!!.uid)
                 button.setText(
-                    if (hasStudentEvidence) R.string.request_course_addition
-                    else R.string.verify_to_request
+                    when (verificationStatus) {
+                        "approved" -> R.string.request_course_addition
+                        "pending" -> R.string.student_verification_pending
+                        else -> R.string.verify_to_request
+                    }
                 )
             }
             .addOnFailureListener {
-                hasStudentEvidence = false
+                verificationStatus = null
                 button.setText(R.string.verify_to_request)
             }
     }
@@ -88,6 +96,25 @@ class CourseListActivity : AppCompatActivity() {
         classYear: Int,
         catalog: UniversityCatalog
     ) {
+        val officialCatalog = OfficialCourseCatalogService(
+            catalog = catalog,
+            instructorNotVerified = getString(R.string.instructor_not_verified)
+        )
+        val localCatalog = LocalCourseCatalogService(
+            context = this,
+            catalog = catalog,
+            instructorNotVerified = getString(R.string.instructor_not_verified)
+        )
+        val loadFallback = {
+            val local = localCatalog.find(university, department, classYear)
+            if (local != null) {
+                renderCatalogCourses(local.courses, university, department, classYear)
+                findViewById<TextView>(R.id.tvCourseSource).text =
+                    getString(R.string.local_course_source, local.sourceName)
+            } else {
+                loadOfficialCourses(officialCatalog, localCatalog, university, department, classYear)
+            }
+        }
         FirebaseFirestore.getInstance().collection("courseCatalog")
             .whereEqualTo("normalizedUniversity", catalog.normalize(university))
             .whereEqualTo("normalizedDepartment", catalog.normalize(department))
@@ -105,15 +132,64 @@ class CourseListActivity : AppCompatActivity() {
                 }
                 val fall = courses.filter { it.term.contains("Güz", ignoreCase = true) }
                 val spring = courses.filter { it.term.contains("Bahar", ignoreCase = true) }
-                renderCourses(findViewById(R.id.fallCoursesContainer), fall, university, department, classYear)
-                renderCourses(findViewById(R.id.springCoursesContainer), spring, university, department, classYear)
-                findViewById<TextView>(R.id.tvNoVerifiedCourses).visibility =
-                    if (courses.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+                if (courses.isNotEmpty()) {
+                    renderCourses(findViewById(R.id.fallCoursesContainer), fall, university, department, classYear)
+                    renderCourses(findViewById(R.id.springCoursesContainer), spring, university, department, classYear)
+                    findViewById<TextView>(R.id.tvNoVerifiedCourses).visibility = android.view.View.GONE
+                } else {
+                    loadFallback()
+                }
             }
             .addOnFailureListener {
+                loadFallback()
+            }
+    }
+
+    private fun loadOfficialCourses(
+        service: OfficialCourseCatalogService,
+        localCatalog: LocalCourseCatalogService,
+        university: String,
+        department: String,
+        classYear: Int
+    ) {
+        if (!service.supports(university)) {
+            findViewById<TextView>(R.id.tvNoVerifiedCourses).visibility = android.view.View.VISIBLE
+            return
+        }
+        findViewById<TextView>(R.id.tvCourseSource).setText(R.string.official_catalog_loading)
+        service.load(
+            university = university,
+            department = department,
+            classYear = classYear,
+            onSuccess = { result ->
+                renderCatalogCourses(result.courses, university, department, classYear)
+                localCatalog.save(university, department, classYear, result)
+                findViewById<TextView>(R.id.tvCourseSource).text =
+                    getString(R.string.official_external_course_source, result.sourceName)
+                findViewById<TextView>(R.id.tvNoVerifiedCourses).visibility =
+                    if (result.courses.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+            },
+            onError = {
                 findViewById<TextView>(R.id.tvNoVerifiedCourses).visibility = android.view.View.VISIBLE
+                findViewById<TextView>(R.id.tvCourseSource)
+                    .setText(R.string.course_catalog_load_failed)
                 Toast.makeText(this, R.string.course_catalog_load_failed, Toast.LENGTH_LONG).show()
             }
+        )
+    }
+
+    private fun renderCatalogCourses(
+        courses: List<CourseInfo>,
+        university: String,
+        department: String,
+        classYear: Int
+    ) {
+        val fall = courses.filter { it.term.contains("Güz", ignoreCase = true) }
+        val spring = courses.filter { it.term.contains("Bahar", ignoreCase = true) }
+        renderCourses(findViewById(R.id.fallCoursesContainer), fall, university, department, classYear)
+        renderCourses(findViewById(R.id.springCoursesContainer), spring, university, department, classYear)
+        findViewById<TextView>(R.id.tvNoVerifiedCourses).visibility =
+            if (courses.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
     }
 
     private fun renderCourses(
