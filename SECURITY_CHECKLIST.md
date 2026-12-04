@@ -15,7 +15,7 @@
 - [x] Release günlüklerinde hata ayrıntıları yazdırılmaz; yönetici belge ekranı ekran görüntüsüne kapalıdır.
 - [x] Hassas uygulama verileri Android bulut yedeği ve cihaz aktarımından çıkarılmıştır.
 - [x] Temel güvenlik doğrulayıcıları için birim testleri eklenmiştir.
-- [x] AndroidX Core, MapLibre, Android Gradle Plugin ve Gradle wrapper güncellenmiştir.
+- [x] AndroidX Core ve MapLibre güncellenmiştir; Android Gradle Plugin ve Gradle wrapper kurulu Android Studio ile uyumlu güvenli sürümde sabitlenmiştir.
       Firebase BOM 35.2.0 Kotlin metadata 2.4 istediği için uyumlu 34.18.0 sürümünde sabitlenmiştir.
 
 ## Konsol/altyapı üzerinde tamamlanacaklar
