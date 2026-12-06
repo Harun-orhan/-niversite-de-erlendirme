@@ -13,9 +13,10 @@ class SecurityValidatorsTest {
     }
 
     @Test
-    fun barcodeMustContainOnlyDigitsWithinLimit() {
+    fun barcodeAcceptsYokLettersAndDigitsWithinLimit() {
         assertTrue(SecurityValidators.isValidBarcode("123456789"))
-        assertFalse(SecurityValidators.isValidBarcode("12A456"))
+        assertTrue(SecurityValidators.isValidBarcode("YOKOG7R9A2"))
+        assertFalse(SecurityValidators.isValidBarcode("YOK-1234"))
         assertFalse(SecurityValidators.isValidBarcode("123"))
     }
 

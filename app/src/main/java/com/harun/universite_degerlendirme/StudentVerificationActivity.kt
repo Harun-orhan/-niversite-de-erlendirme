@@ -4,11 +4,13 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.util.Base64
+import android.view.View
 import android.widget.CheckBox
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -16,15 +18,34 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.security.MessageDigest
 
 class StudentVerificationActivity : AppCompatActivity() {
     private var transcriptUri: Uri? = null
     private var transcriptMimeType = ""
+    private var studentDocumentCameraUri: Uri? = null
 
     private val transcriptPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri -> if (uri != null) selectTranscript(uri) }
+
+    private val studentDocumentPicker = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) showManualBarcodeEntry() else scanStudentDocument(uri)
+    }
+
+    private val studentDocumentCamera = registerForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { captured ->
+        val uri = studentDocumentCameraUri
+        if (captured && uri != null) {
+            scanStudentDocument(uri)
+        } else {
+            showManualBarcodeEntry(R.string.student_document_camera_failed)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +57,15 @@ class StudentVerificationActivity : AppCompatActivity() {
         }
         findViewById<MaterialButton>(R.id.btnSelectVerificationTranscript).setOnClickListener {
             transcriptPicker.launch(arrayOf("application/pdf", "image/jpeg", "image/png"))
+        }
+        findViewById<MaterialButton>(R.id.btnCaptureVerificationStudentDocument).setOnClickListener {
+            captureStudentDocument()
+        }
+        findViewById<MaterialButton>(R.id.btnSelectVerificationStudentDocument).setOnClickListener {
+            studentDocumentPicker.launch(arrayOf("application/pdf", "image/jpeg", "image/png"))
+        }
+        findViewById<MaterialButton>(R.id.btnManualVerificationBarcode).setOnClickListener {
+            showManualBarcodeEntry()
         }
         findViewById<MaterialButton>(R.id.btnSubmitStudentVerification).setOnClickListener {
             submitVerification()
@@ -54,6 +84,7 @@ class StudentVerificationActivity : AppCompatActivity() {
         findViewById<TextInputLayout>(R.id.tilVerificationBarcode).error =
             if (barcode.isBlank()) getString(R.string.verification_barcode_required_short) else null
         if (barcode.isBlank() || uri == null) {
+            if (barcode.isBlank()) showManualBarcodeEntry()
             if (uri == null) {
                 Toast.makeText(this, R.string.verification_transcript_required_short, Toast.LENGTH_LONG).show()
             }
@@ -129,6 +160,51 @@ class StudentVerificationActivity : AppCompatActivity() {
         transcriptMimeType = mimeType
         findViewById<TextView>(R.id.tvSelectedVerificationTranscript).text =
             details?.first ?: getString(R.string.transcript_selected)
+    }
+
+    private fun captureStudentDocument() {
+        val directory = File(cacheDir, "student_documents").apply { mkdirs() }
+        val file = File(directory, "student-${System.currentTimeMillis()}.jpg")
+        val uri = FileProvider.getUriForFile(
+            this,
+            "${packageName}.fileprovider",
+            file,
+        )
+        studentDocumentCameraUri = uri
+        studentDocumentCamera.launch(uri)
+    }
+
+    private fun scanStudentDocument(uri: Uri) {
+        setStudentDocumentButtonsEnabled(false)
+        Toast.makeText(this, R.string.student_document_scanning, Toast.LENGTH_SHORT).show()
+        StudentDocumentBarcodeReader.scan(
+            context = this,
+            uri = uri,
+            onSuccess = { barcode ->
+                setStudentDocumentButtonsEnabled(true)
+                val barcodeLayout = findViewById<TextInputLayout>(R.id.tilVerificationBarcode)
+                barcodeLayout.visibility = View.VISIBLE
+                barcodeLayout.error = null
+                findViewById<TextInputEditText>(R.id.etVerificationBarcode).setText(barcode)
+                findViewById<MaterialButton>(R.id.btnManualVerificationBarcode).visibility = View.GONE
+                Toast.makeText(this, R.string.student_document_scan_success, Toast.LENGTH_SHORT).show()
+            },
+            onFailure = {
+                setStudentDocumentButtonsEnabled(true)
+                showManualBarcodeEntry(R.string.student_document_scan_failed)
+            },
+        )
+    }
+
+    private fun showManualBarcodeEntry(messageId: Int? = null) {
+        findViewById<TextInputLayout>(R.id.tilVerificationBarcode).visibility = View.VISIBLE
+        findViewById<MaterialButton>(R.id.btnManualVerificationBarcode).visibility = View.VISIBLE
+        if (messageId != null) Toast.makeText(this, messageId, Toast.LENGTH_LONG).show()
+    }
+
+    private fun setStudentDocumentButtonsEnabled(enabled: Boolean) {
+        findViewById<MaterialButton>(R.id.btnCaptureVerificationStudentDocument).isEnabled = enabled
+        findViewById<MaterialButton>(R.id.btnSelectVerificationStudentDocument).isEnabled = enabled
     }
 
     private fun readDocumentWithinLimit(uri: Uri): ByteArray? = runCatching {

@@ -36,15 +36,66 @@
             android:text="@string/student_verification_explanation"
             android:textColor="@color/register_muted" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="@string/student_document_title"
+            android:textColor="@color/register_title"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/student_document_help"
+            android:textColor="@color/register_muted" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCaptureVerificationStudentDocument"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="@string/student_document_camera"
+                android:textAllCaps="false" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSelectVerificationStudentDocument"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="@string/student_document_file"
+                android:textAllCaps="false" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnManualVerificationBarcode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:text="@string/student_document_manual"
+            android:textAllCaps="false"
+            android:textColor="@color/primary_green"
+            android:visibility="gone"
+            app:backgroundTint="@android:color/transparent" />
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilVerificationBarcode"
             style="@style/Widget.PusulAkademi.TextInputLayout"
-            android:layout_marginTop="18dp"
-            android:hint="@string/verification_barcode">
+            android:hint="@string/verification_barcode"
+            android:visibility="gone">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etVerificationBarcode"
                 style="@style/Widget.PusulAkademi.TextInputEditText"
-                android:inputType="number"
+                android:inputType="textCapCharacters"
                 android:maxLength="64"
                 android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>

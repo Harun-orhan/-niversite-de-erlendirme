@@ -14,7 +14,9 @@ object SecurityValidators {
     }
 
     fun isValidBarcode(value: String): Boolean =
-        value.length in 4..MAX_BARCODE && value.all(Char::isDigit)
+        value.length in 4..MAX_BARCODE && value.all {
+            it in '0'..'9' || it in 'A'..'Z' || it in 'a'..'z'
+        }
 
     fun hasUnsafeControls(value: String): Boolean =
         value.any { it == '\u007f' || (it.code < 0x20 && it != '\n' && it != '\r' && it != '\t') }

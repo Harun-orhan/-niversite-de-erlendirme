@@ -47,8 +47,62 @@
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/etPassword" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textPassword" android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilBarcode" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/register_barcode" app:helperText="@string/register_barcode_help">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etBarcode" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="number" android:maxLength="64" android:singleLine="true" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/student_document_title"
+            android:textColor="@color/register_title"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/student_document_help"
+            android:textColor="@color/register_muted"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCaptureRegistrationStudentDocument"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="@string/student_document_camera"
+                android:textAllCaps="false"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSelectRegistrationStudentDocument"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="@string/student_document_file"
+                android:textAllCaps="false"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnManualRegistrationBarcode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:text="@string/student_document_manual"
+            android:textAllCaps="false"
+            android:textColor="@color/primary_green"
+            android:visibility="gone"
+            app:backgroundTint="@android:color/transparent" />
+
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilBarcode" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/register_barcode" android:visibility="gone" app:helperText="@string/register_barcode_help">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etBarcode" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textCapCharacters" android:maxLength="64" android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/register_transcript_notice" android:textColor="@color/register_muted" android:textSize="12sp" />

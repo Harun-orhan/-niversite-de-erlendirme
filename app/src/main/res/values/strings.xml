@@ -2,7 +2,7 @@
     <string name="app_name">PusulAkademi</string>
     <string name="app_title">PusulAkademi</string>
     <string name="app_subtitle">Üniversite, Ders &amp; Hoca Değerlendirme Rehberi</string>
-    <string name="splash_footer">v1.0 • Pusulanız Doğru Eğitimi Göstersin</string>
+    <string name="splash_footer">v%1$s • Pusulanız Doğru Eğitimi Göstersin</string>
     <string name="main_welcome">PusulAkademi\'ye Hoş Geldiniz</string>
     <string name="register_existing_account">Zaten hesabın var mı?</string>
     <string name="register_login">Giriş yap →</string>
@@ -15,8 +15,17 @@
     <string name="register_email">Kişisel e-posta adresi *</string>
     <string name="register_email_help">Şifre sıfırlama ve hesap bildirimleri bu adrese gönderilir</string>
     <string name="register_password">Şifre *</string>
-    <string name="register_barcode">Öğrenci belgesi barkodu (isteğe bağlı)</string>
-    <string name="register_barcode_help">Puanlama ve ders/hoca ekleme yetkisi için transkriptle birlikte ekleyin</string>
+    <string name="register_barcode">Öğrenci belgesi barkodu / QR kodu (isteğe bağlı)</string>
+    <string name="register_barcode_help">Öğrenci belgesinden otomatik okunur; okunamazsa elle girebilirsiniz.</string>
+    <string name="student_document_title">Öğrenci belgesinden barkod/QR oku</string>
+    <string name="student_document_help">e-Devlet PDF/JPG/PNG belgesini seçin veya kamerayla çekin. Belgenin tamamı kaydedilmez; yalnızca doğrulama kodu okunur.</string>
+    <string name="student_document_camera">Kamerayla çek</string>
+    <string name="student_document_file">Dosyadan seç</string>
+    <string name="student_document_manual">Okunamadı mı? Elle gir</string>
+    <string name="student_document_scanning">Belgedeki barkod/QR okunuyor…</string>
+    <string name="student_document_scan_success">Barkod/QR otomatik okundu.</string>
+    <string name="student_document_scan_failed">Barkod/QR okunamadı. Belgeyi yeniden deneyin veya kodu elle girin.</string>
+    <string name="student_document_camera_failed">Fotoğraf alınamadı. Dosyadan seçebilir veya kodu elle girebilirsiniz.</string>
     <string name="register_transcript_notice">İsteğe bağlı öğrenci doğrulaması: Barkod ve en fazla 250 KB PDF/JPG/PNG transkripti birlikte eklerseniz puanlama, yorum ve geçmiş ders/hoca talebi gönderebilirsiniz. Eklemeden üniversite, hoca, puan ve yorumları görüntüleyebilirsiniz.</string>
     <string name="register_select_transcript">Transkript seç (isteğe bağlı)</string>
     <string name="register_transcript_redacted">Gerekli üniversite/bölüm/ders bilgilerini görünür bıraktım; gereksiz kişisel bilgileri kapattım.</string>
@@ -30,7 +39,7 @@
     <string name="error_email">Geçerli bir e-posta adresi girin.</string>
     <string name="error_password_length">Şifre en az 8 karakter olmalıdır.</string>
     <string name="error_invalid_text">Alan geçersiz veya çok uzun karakterler içeriyor.</string>
-    <string name="verification_barcode_invalid">Barkod yalnızca 4–64 rakam içermelidir.</string>
+    <string name="verification_barcode_invalid">Barkod 4–64 harf veya rakam içermelidir.</string>
     <string name="error_consent">Devam etmek için onay vermelisiniz.</string>
     <string name="registration_success">Hesabınız oluşturuldu. E-postanıza gönderilen bağlantıyla adresinizi doğrulayın.</string>
     <string name="registration_success_verification_failed">Hesabınız oluşturuldu ancak doğrulama e-postası gönderilemedi. Daha sonra tekrar deneyin.</string>
@@ -79,7 +88,7 @@
     <string name="admin_review_failed">İnceleme sonucu kaydedilemedi.</string>
     <string name="student_verification_title">Öğrenci hesabını doğrula</string>
     <string name="student_verification_explanation">Barkod ve transkript eklemeden tüm üniversite, hoca, puan ve yorumları görebilirsiniz. Belgeleriniz incelenip onaylandıktan sonra puanlama, yorum yazma ve ders/hoca ekleme özellikleri açılır.</string>
-    <string name="verification_barcode">Öğrenci belgesi barkodu *</string>
+    <string name="verification_barcode">Öğrenci belgesi barkodu / QR kodu *</string>
     <string name="verification_barcode_required_short">Öğrenci belgesi barkodu zorunludur.</string>
     <string name="verification_transcript_required_short">Transkript seçmelisiniz.</string>
     <string name="submit_student_verification">Belgeleri incelemeye gönder</string>
