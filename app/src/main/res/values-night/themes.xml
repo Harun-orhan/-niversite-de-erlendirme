@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- PusulAkademi açık renkli tasarlandığı için cihaz koyu moddayken de aynı paleti korur. -->
-    <style name="Theme.Universite_degerlendirme" parent="Theme.MaterialComponents.Light.NoActionBar">
+    <style name="Theme.Universite_degerlendirme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary_green</item>
         <item name="colorPrimaryVariant">@color/primary_dark_green</item>
         <item name="colorOnPrimary">@color/white</item>
@@ -12,7 +11,7 @@
         <item name="android:colorAccent">@color/primary_green</item>
         <item name="android:navigationBarColor">@color/register_background</item>
         <item name="android:statusBarColor">@color/splash_bg</item>
-        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
     </style>
 </resources>

@@ -71,6 +71,9 @@ class DiscoverActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnAdminVerification).setOnClickListener {
             startActivity(Intent(this, AdminVerificationActivity::class.java))
         }
+        findViewById<MaterialButton>(R.id.btnProfile).setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
     }
 
     private fun refreshSessionState() {

@@ -30,6 +30,7 @@ class MainActivity : AppCompatActivity() {
     private var transcriptUri: Uri? = null
     private var transcriptMimeType: String = ""
     private var studentDocumentCameraUri: Uri? = null
+    private var studentDocumentUri: Uri? = null
     private lateinit var universityCatalog: UniversityCatalog
     private lateinit var departmentService: YokAtlasCatalogService
     private var selectedUniversity: UniversityCatalog.Entry? = null
@@ -133,8 +134,6 @@ class MainActivity : AppCompatActivity() {
         val fields = listOf(
             Triple(R.id.tilName, R.id.etName, R.string.register_name),
             Triple(R.id.tilSurname, R.id.etSurname, R.string.register_surname),
-            Triple(R.id.tilUniversity, R.id.etUniversity, R.string.register_university),
-            Triple(R.id.tilDepartment, R.id.etDepartment, R.string.register_department),
             Triple(R.id.tilEmail, R.id.etEmail, R.string.register_email),
             Triple(R.id.tilPassword, R.id.etPassword, R.string.register_password)
         )
@@ -166,19 +165,28 @@ class MainActivity : AppCompatActivity() {
         }
 
         val universityInput = valueOf(R.id.etUniversity)
+        val departmentInput = valueOf(R.id.etDepartment)
+        val academicFieldsProvided = universityInput.isNotBlank() || departmentInput.isNotBlank()
+        val academicPairComplete = universityInput.isNotBlank() && departmentInput.isNotBlank()
         val validUniversity = selectedUniversity?.takeIf {
             universityCatalog.normalize(it.name) == universityCatalog.normalize(universityInput)
         }
-        if (validUniversity == null) {
+        findViewById<TextInputLayout>(R.id.tilUniversity).error = null
+        findViewById<TextInputLayout>(R.id.tilDepartment).error = null
+        if (academicFieldsProvided && !academicPairComplete) {
+            val message = getString(R.string.registration_academic_pair_required)
+            if (universityInput.isBlank()) findViewById<TextInputLayout>(R.id.tilUniversity).error = message
+            if (departmentInput.isBlank()) findViewById<TextInputLayout>(R.id.tilDepartment).error = message
+            isValid = false
+        } else if (academicPairComplete && validUniversity == null) {
             findViewById<TextInputLayout>(R.id.tilUniversity).error =
                 getString(R.string.registration_invalid_university)
             isValid = false
         }
-        val departmentInput = valueOf(R.id.etDepartment)
-        if (selectedDepartment == null ||
+        if (academicPairComplete && (selectedDepartment == null ||
             universityCatalog.normalize(selectedDepartment.orEmpty()) !=
             universityCatalog.normalize(departmentInput)
-        ) {
+        )) {
             findViewById<TextInputLayout>(R.id.tilDepartment).error =
                 getString(R.string.registration_invalid_department)
             isValid = false
@@ -196,12 +204,22 @@ class MainActivity : AppCompatActivity() {
 
         val barcode = valueOf(R.id.etBarcode)
         val hasTranscript = transcriptUri != null
-        val wantsStudentVerification = barcode.isNotBlank() || hasTranscript
+        val hasAcademicProfile = academicPairComplete && validUniversity != null &&
+            selectedDepartment != null &&
+            universityCatalog.normalize(selectedDepartment.orEmpty()) ==
+            universityCatalog.normalize(departmentInput)
         findViewById<TextInputLayout>(R.id.tilBarcode).error = null
-        if (wantsStudentVerification && barcode.isBlank()) {
+        if ((hasAcademicProfile || hasTranscript) && barcode.isBlank()) {
             showManualBarcodeEntry()
             findViewById<TextInputLayout>(R.id.tilBarcode).error =
-                getString(R.string.verification_barcode_required)
+                getString(
+                    if (hasAcademicProfile) R.string.registration_academic_barcode_required
+                    else R.string.verification_barcode_required
+                )
+            isValid = false
+        }
+        if ((hasAcademicProfile || hasTranscript) && studentDocumentUri == null) {
+            Toast.makeText(this, R.string.student_document_required, Toast.LENGTH_LONG).show()
             isValid = false
         }
         if (barcode.isNotBlank() && !SecurityValidators.isValidBarcode(barcode)) {
@@ -209,11 +227,7 @@ class MainActivity : AppCompatActivity() {
                 getString(R.string.verification_barcode_invalid)
             isValid = false
         }
-        if (wantsStudentVerification && !hasTranscript) {
-            Toast.makeText(this, R.string.verification_transcript_required, Toast.LENGTH_LONG).show()
-            isValid = false
-        }
-        if (wantsStudentVerification &&
+        if (hasTranscript &&
             !findViewById<CheckBox>(R.id.cbRegistrationTranscriptRedacted).isChecked
         ) {
             Toast.makeText(this, R.string.registration_transcript_redaction_required, Toast.LENGTH_LONG).show()
@@ -232,7 +246,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         val barcode = valueOf(R.id.etBarcode)
-        val wantsStudentVerification = barcode.isNotBlank() && transcriptUri != null
+        val university = selectedUniversity?.name.takeIf { valueOf(R.id.etUniversity).isNotBlank() }.orEmpty()
+        val department = selectedDepartment.takeIf { valueOf(R.id.etDepartment).isNotBlank() }.orEmpty()
+        val hasAcademicProfile = university.isNotBlank() && department.isNotBlank()
+        val wantsStudentVerification = barcode.isNotBlank() &&
+            transcriptUri != null && studentDocumentUri != null
         val transcriptBytes = if (wantsStudentVerification) {
             readDocumentWithinLimit(transcriptUri!!)
         } else null
@@ -242,6 +260,13 @@ class MainActivity : AppCompatActivity() {
         ) {
                 Toast.makeText(this, R.string.invalid_transcript, Toast.LENGTH_LONG).show()
                 return
+        }
+        val studentDocument = if (wantsStudentVerification) {
+            StudentDocumentEvidence.prepare(this, studentDocumentUri!!)
+        } else null
+        if (wantsStudentVerification && studentDocument == null) {
+            Toast.makeText(this, R.string.student_document_invalid, Toast.LENGTH_LONG).show()
+            return
         }
         val email = valueOf(R.id.etEmail)
         // Şifrelerde baştaki/sondaki boşluklar da geçerli karakterdir. Kayıt ve
@@ -261,8 +286,8 @@ class MainActivity : AppCompatActivity() {
                     "name" to valueOf(R.id.etName),
                     "surname" to valueOf(R.id.etSurname),
                     "email" to email.lowercase(),
-                    "university" to selectedUniversity!!.name,
-                    "department" to selectedDepartment!!,
+                    "university" to university,
+                    "department" to department,
                     "isStudentVerified" to false,
                     "createdAt" to FieldValue.serverTimestamp()
                 )
@@ -270,12 +295,17 @@ class MainActivity : AppCompatActivity() {
                 val db = FirebaseFirestore.getInstance()
                 val verificationId = ReviewKeys.emailHash(user.email.orEmpty())
                 db.runBatch { batch ->
-                    if (wantsStudentVerification && transcriptBytes != null) {
-                        val barcodeHash = sha256(barcode)
-                        profile["studentBarcodeHash"] = barcodeHash
+                    if (hasAcademicProfile && barcode.isNotBlank()) {
+                        profile["studentBarcodeHash"] = sha256(barcode.uppercase())
+                    }
+                    if (wantsStudentVerification && transcriptBytes != null && studentDocument != null) {
+                        val barcodeHash = sha256(barcode.uppercase())
                         val verification = hashMapOf(
                             "authorUid" to user.uid,
                             "studentBarcodeHash" to barcodeHash,
+                            "studentDocumentBase64" to Base64.encodeToString(studentDocument.bytes, Base64.NO_WRAP),
+                            "studentDocumentContentType" to studentDocument.contentType,
+                            "studentDocumentSizeBytes" to studentDocument.bytes.size,
                             "transcriptBase64" to Base64.encodeToString(transcriptBytes, Base64.NO_WRAP),
                             "transcriptContentType" to transcriptMimeType,
                             "transcriptSizeBytes" to transcriptBytes.size,
@@ -368,6 +398,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun scanStudentDocument(uri: Uri) {
+        studentDocumentUri = uri
         setStudentDocumentButtonsEnabled(false)
         Toast.makeText(this, R.string.student_document_scanning, Toast.LENGTH_SHORT).show()
         StudentDocumentBarcodeReader.scan(

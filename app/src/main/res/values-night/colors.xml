@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FF1B2422</color>
+    <color name="primary_green">#72C5B3</color>
+    <color name="primary_dark_green">#A2E1D3</color>
+    <color name="accent_mint">#63A99A</color>
+    <color name="splash_bg">#101716</color>
+    <color name="splash_text">#E1F2EE</color>
+    <color name="splash_subtitle">#A8C1BB</color>
+    <color name="register_background">#101716</color>
+    <color name="register_title">#E7F1EF</color>
+    <color name="register_muted">#A8BBB7</color>
+</resources>

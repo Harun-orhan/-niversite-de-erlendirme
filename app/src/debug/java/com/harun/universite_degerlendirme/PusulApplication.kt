@@ -8,6 +8,7 @@ import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
 class PusulApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        AppPreferences.apply(this)
         FirebaseApp.initializeApp(this)
         val appCheck = FirebaseAppCheck.getInstance()
         appCheck.installAppCheckProviderFactory(

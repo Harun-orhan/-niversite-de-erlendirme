@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootProfile"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/register_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <TextView android:id="@+id/tvBackFromProfile" android:layout_width="wrap_content" android:layout_height="48dp" android:gravity="center_vertical" android:text="@string/profile_back" android:textColor="@color/primary_green" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_title" android:textColor="@color/register_title" android:textSize="28sp" android:textStyle="bold" />
+
+        <TextView android:id="@+id/tvProfileInitials" android:layout_width="88dp" android:layout_height="88dp" android:layout_gravity="center_horizontal" android:layout_marginTop="18dp" android:background="@drawable/bg_profile_avatar" android:gravity="center" android:text="?" android:textColor="@color/white" android:textSize="30sp" android:textStyle="bold" />
+
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilProfileName" style="@style/Widget.PusulAkademi.TextInputLayout" android:layout_marginTop="18dp" android:hint="@string/register_name">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etProfileName" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textPersonName" android:maxLength="80" android:singleLine="true" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilProfileSurname" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/register_surname">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etProfileSurname" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textPersonName" android:maxLength="80" android:singleLine="true" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveProfileName" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_save_name" android:textAllCaps="false" app:backgroundTint="@color/primary_green" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/profile_account_information" android:textColor="@color/register_title" android:textSize="18sp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/profile_email" android:textColor="@color/register_muted" />
+        <TextView android:id="@+id/tvProfileEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/register_title" android:textStyle="bold" />
+        <TextView android:id="@+id/tvProfileEmailStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="@color/register_muted" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/profile_university" android:textColor="@color/register_muted" />
+        <TextView android:id="@+id/tvProfileUniversity" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/register_title" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/profile_department" android:textColor="@color/register_muted" />
+        <TextView android:id="@+id/tvProfileDepartment" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/register_title" android:textStyle="bold" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            app:cardBackgroundColor="@color/register_background"
+            app:cardCornerRadius="12dp"
+            app:strokeColor="@color/accent_mint"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_verification_card_title" android:textColor="@color/register_title" android:textSize="18sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/profile_email_verification_label" android:textColor="@color/register_muted" />
+                <TextView android:id="@+id/tvProfileCardEmailStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/register_title" android:textStyle="bold" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnProfileEmailVerification" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/profile_verify_email" android:textAllCaps="false" app:backgroundTint="@android:color/transparent" app:strokeColor="@color/primary_green" app:strokeWidth="1dp" android:textColor="@color/primary_green" />
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/profile_student_document_label" android:textColor="@color/register_muted" />
+                <TextView android:id="@+id/tvProfileStudentDocumentStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/register_title" android:textStyle="bold" />
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/profile_transcript_label" android:textColor="@color/register_muted" />
+                <TextView android:id="@+id/tvProfileTranscriptStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/register_title" android:textStyle="bold" />
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/profile_student_verification" android:textColor="@color/register_muted" />
+                <TextView android:id="@+id/tvProfileVerificationStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/register_title" android:textStyle="bold" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnProfileVerification" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/profile_upload_documents" android:textAllCaps="false" app:backgroundTint="@android:color/transparent" app:strokeColor="@color/primary_green" app:strokeWidth="1dp" android:textColor="@color/primary_green" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnAcademicChangeRequest" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/profile_academic_change" android:textAllCaps="false" app:backgroundTint="@android:color/transparent" app:strokeColor="@color/primary_green" app:strokeWidth="1dp" android:textColor="@color/primary_green" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/profile_settings" android:textColor="@color/register_title" android:textSize="18sp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/profile_language" android:textColor="@color/register_muted" />
+        <RadioGroup android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <RadioButton android:id="@+id/rbLanguageTurkish" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Türkçe" android:textColor="@color/register_title" />
+            <RadioButton android:id="@+id/rbLanguageEnglish" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="English" android:textColor="@color/register_title" />
+        </RadioGroup>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/profile_theme" android:textColor="@color/register_muted" />
+        <RadioGroup android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <RadioButton android:id="@+id/rbThemeSystem" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_theme_system" android:textColor="@color/register_title" />
+            <RadioButton android:id="@+id/rbThemeLight" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_theme_light" android:textColor="@color/register_title" />
+            <RadioButton android:id="@+id/rbThemeDark" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_theme_dark" android:textColor="@color/register_title" />
+        </RadioGroup>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/profile_version" android:textColor="@color/register_muted" />
+        <TextView android:id="@+id/tvProfileVersion" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/register_title" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnProfilePasswordReset" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/profile_reset_password" android:textAllCaps="false" app:backgroundTint="@android:color/transparent" app:strokeColor="@color/primary_green" app:strokeWidth="1dp" android:textColor="@color/primary_green" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnLogout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="24dp" android:text="@string/profile_logout" android:textAllCaps="false" app:backgroundTint="@color/primary_green" />
+    </LinearLayout>
+</ScrollView>

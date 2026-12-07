@@ -2,6 +2,7 @@ package com.harun.universite_degerlendirme
 
 object DocumentSecurity {
     const val MAX_TRANSCRIPT_BYTES = 250 * 1024
+    const val MAX_STUDENT_DOCUMENT_BYTES = 250 * 1024
 
     val allowedMimeTypes = setOf(
         "application/pdf",

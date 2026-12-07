@@ -39,6 +39,8 @@
             <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/etDepartment" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textCapWords" android:singleLine="true" android:textLocale="tr-TR" android:enabled="false" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/register_academic_optional_help" android:textColor="@color/register_muted" android:textSize="12sp" />
+
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilEmail" style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/register_email" app:helperText="@string/register_email_help">
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/etEmail" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="textEmailAddress" android:maxLength="254" android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
