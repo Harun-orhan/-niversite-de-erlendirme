@@ -74,6 +74,30 @@ service cloud.firestore {
              && get(studentVerificationPath()).data.status == 'approved';
     }
 
+    // Yeni istemciler öğrenci belgesini de gönderir. Alanlar geçiş sürecinde
+    // isteğe bağlı tutulur; gönderilmişse üçünün de eksiksiz ve güvenli olması gerekir.
+    function validOptionalStudentDocument(data) {
+      return !data.keys().hasAny([
+               'studentDocumentBase64', 'studentDocumentContentType',
+               'studentDocumentSizeBytes'
+             ])
+             || (
+               data.keys().hasAll([
+                 'studentDocumentBase64', 'studentDocumentContentType',
+                 'studentDocumentSizeBytes'
+               ])
+               && data.studentDocumentBase64 is string
+               && data.studentDocumentBase64.size() > 0
+               && data.studentDocumentBase64.size() <= 341336
+               && data.studentDocumentContentType in [
+                 'application/pdf', 'image/jpeg', 'image/png'
+               ]
+               && data.studentDocumentSizeBytes is int
+               && data.studentDocumentSizeBytes > 0
+               && data.studentDocumentSizeBytes <= 256000
+             );
+    }
+
     function expectedCourseKey(data) {
       return hashing.sha256((
         data.university + '|' + data.department + '|' + data.courseCode + '|' +
@@ -138,15 +162,20 @@ service cloud.firestore {
                     && request.resource.data.email == request.auth.token.email.lower()
                     && request.resource.data.email.size() <= 254
                     && request.resource.data.university is string
-                    && request.resource.data.university.size() > 0
                     && request.resource.data.university.size() <= 160
                     && request.resource.data.department is string
-                    && request.resource.data.department.size() > 0
                     && request.resource.data.department.size() <= 160
                     && (
-                      !request.resource.data.keys().hasAny(['studentBarcodeHash'])
+                      (
+                        request.resource.data.university.size() == 0
+                        && request.resource.data.department.size() == 0
+                        && !request.resource.data.keys().hasAny(['studentBarcodeHash'])
+                      )
                       || (
-                        request.resource.data.studentBarcodeHash is string
+                        request.resource.data.university.size() > 0
+                        && request.resource.data.department.size() > 0
+                        && request.resource.data.keys().hasAll(['studentBarcodeHash'])
+                        && request.resource.data.studentBarcodeHash is string
                         && request.resource.data.studentBarcodeHash.size() == 64
                       )
                     )
@@ -270,11 +299,14 @@ service cloud.firestore {
                     && request.resource.data.keys().hasOnly([
                       'authorUid', 'studentBarcodeHash', 'transcriptBase64',
                       'transcriptContentType', 'transcriptSizeBytes',
+                      'studentDocumentBase64', 'studentDocumentContentType',
+                      'studentDocumentSizeBytes',
                       'privacyConfirmed', 'status', 'createdAt'
                     ])
                     && request.resource.data.authorUid == request.auth.uid
                     && request.resource.data.studentBarcodeHash is string
                     && request.resource.data.studentBarcodeHash.size() == 64
+                    && validOptionalStudentDocument(request.resource.data)
                     && request.resource.data.transcriptBase64 is string
                     && request.resource.data.transcriptBase64.size() > 0
                     && request.resource.data.transcriptBase64.size() <= 341336
@@ -306,11 +338,14 @@ service cloud.firestore {
                     && request.resource.data.keys().hasOnly([
                       'authorUid', 'studentBarcodeHash', 'transcriptBase64',
                       'transcriptContentType', 'transcriptSizeBytes',
+                      'studentDocumentBase64', 'studentDocumentContentType',
+                      'studentDocumentSizeBytes',
                       'privacyConfirmed', 'status', 'createdAt'
                     ])
                     && request.resource.data.authorUid == request.auth.uid
                     && request.resource.data.studentBarcodeHash is string
                     && request.resource.data.studentBarcodeHash.size() == 64
+                    && validOptionalStudentDocument(request.resource.data)
                     && request.resource.data.transcriptBase64 is string
                     && request.resource.data.transcriptBase64.size() > 0
                     && request.resource.data.transcriptBase64.size() <= 341336
@@ -324,6 +359,105 @@ service cloud.firestore {
                     && request.resource.data.status == 'pending'
                     && request.resource.data.createdAt == request.time;
       // Yönetici yalnızca inceleme sonucunu değiştirebilir; belge içeriğine dokunamaz.
+      allow update: if isAdmin()
+                    && resource.data.status == 'pending'
+                    && request.resource.data.status in ['approved', 'rejected']
+                    && request.resource.data.reviewedBy == request.auth.uid
+                    && request.resource.data.reviewedAt == request.time
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'status', 'reviewedBy', 'reviewedAt'
+                    ]);
+      allow delete: if false;
+    }
+
+    match /academicProfileChangeRequests/{requestId} {
+      allow get: if request.auth != null
+                 && (request.auth.uid == requestId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if verifiedUser()
+                    && requestId == request.auth.uid
+                    && request.resource.data.keys().hasOnly([
+                      'authorUid', 'currentUniversity', 'currentDepartment',
+                      'requestedUniversity', 'requestedDepartment',
+                      'studentBarcodeHash', 'transcriptBase64',
+                      'transcriptContentType', 'transcriptSizeBytes',
+                      'studentDocumentBase64', 'studentDocumentContentType',
+                      'studentDocumentSizeBytes',
+                      'privacyConfirmed', 'status', 'createdAt'
+                    ])
+                    && request.resource.data.authorUid == request.auth.uid
+                    && request.resource.data.currentUniversity ==
+                       get(userProfilePath()).data.university
+                    && request.resource.data.currentDepartment ==
+                       get(userProfilePath()).data.department
+                    && request.resource.data.requestedUniversity is string
+                    && request.resource.data.requestedUniversity.size() > 0
+                    && request.resource.data.requestedUniversity.size() <= 160
+                    && request.resource.data.requestedDepartment is string
+                    && request.resource.data.requestedDepartment.size() > 0
+                    && request.resource.data.requestedDepartment.size() <= 160
+                    && (
+                      request.resource.data.requestedUniversity != request.resource.data.currentUniversity
+                      || request.resource.data.requestedDepartment != request.resource.data.currentDepartment
+                    )
+                    && request.resource.data.studentBarcodeHash is string
+                    && request.resource.data.studentBarcodeHash.size() == 64
+                    && validOptionalStudentDocument(request.resource.data)
+                    && request.resource.data.transcriptBase64 is string
+                    && request.resource.data.transcriptBase64.size() > 0
+                    && request.resource.data.transcriptBase64.size() <= 341336
+                    && request.resource.data.transcriptContentType in [
+                      'application/pdf', 'image/jpeg', 'image/png'
+                    ]
+                    && request.resource.data.transcriptSizeBytes is int
+                    && request.resource.data.transcriptSizeBytes > 0
+                    && request.resource.data.transcriptSizeBytes <= 256000
+                    && request.resource.data.privacyConfirmed == true
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.createdAt == request.time;
+      allow update: if verifiedUser()
+                    && requestId == request.auth.uid
+                    && resource.data.authorUid == request.auth.uid
+                    && resource.data.status == 'rejected'
+                    && request.resource.data.authorUid == request.auth.uid
+                    && request.resource.data.currentUniversity ==
+                       get(userProfilePath()).data.university
+                    && request.resource.data.currentDepartment ==
+                       get(userProfilePath()).data.department
+                    && request.resource.data.requestedUniversity is string
+                    && request.resource.data.requestedUniversity.size() > 0
+                    && request.resource.data.requestedUniversity.size() <= 160
+                    && request.resource.data.requestedDepartment is string
+                    && request.resource.data.requestedDepartment.size() > 0
+                    && request.resource.data.requestedDepartment.size() <= 160
+                    && (
+                      request.resource.data.requestedUniversity != request.resource.data.currentUniversity
+                      || request.resource.data.requestedDepartment != request.resource.data.currentDepartment
+                    )
+                    && request.resource.data.studentBarcodeHash is string
+                    && request.resource.data.studentBarcodeHash.size() == 64
+                    && validOptionalStudentDocument(request.resource.data)
+                    && request.resource.data.transcriptBase64 is string
+                    && request.resource.data.transcriptBase64.size() > 0
+                    && request.resource.data.transcriptBase64.size() <= 341336
+                    && request.resource.data.transcriptContentType in [
+                      'application/pdf', 'image/jpeg', 'image/png'
+                    ]
+                    && request.resource.data.transcriptSizeBytes is int
+                    && request.resource.data.transcriptSizeBytes > 0
+                    && request.resource.data.transcriptSizeBytes <= 256000
+                    && request.resource.data.privacyConfirmed == true
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'currentUniversity', 'currentDepartment',
+                      'requestedUniversity', 'requestedDepartment',
+                      'studentBarcodeHash', 'transcriptBase64',
+                      'transcriptContentType', 'transcriptSizeBytes',
+                      'studentDocumentBase64', 'studentDocumentContentType',
+                      'studentDocumentSizeBytes',
+                      'privacyConfirmed', 'status', 'createdAt'
+                    ]);
       allow update: if isAdmin()
                     && resource.data.status == 'pending'
                     && request.resource.data.status in ['approved', 'rejected']

@@ -8,6 +8,7 @@ import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -52,6 +53,8 @@ class EvaluationActivity : AppCompatActivity() {
         val courseRating = findViewById<RatingBar>(R.id.ratingCourse).rating.toInt()
         val comment = findViewById<TextInputEditText>(R.id.etEvaluationComment)
             .text?.toString()?.trim().orEmpty()
+        val commentLayout = findViewById<TextInputLayout>(R.id.tilEvaluationComment)
+        commentLayout.error = null
         if (instructorRating !in 1..5 || courseRating !in 1..5) {
             Toast.makeText(this, R.string.review_scores_required, Toast.LENGTH_LONG).show()
             return
@@ -62,6 +65,12 @@ class EvaluationActivity : AppCompatActivity() {
         }
         if (SecurityValidators.hasUnsafeControls(comment)) {
             Toast.makeText(this, R.string.error_invalid_text, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (CommentModeration.containsProhibitedLanguage(comment)) {
+            commentLayout.error = getString(R.string.comment_prohibited_language)
+            findViewById<TextInputEditText>(R.id.etEvaluationComment).requestFocus()
+            Toast.makeText(this, R.string.comment_prohibited_language, Toast.LENGTH_LONG).show()
             return
         }
 

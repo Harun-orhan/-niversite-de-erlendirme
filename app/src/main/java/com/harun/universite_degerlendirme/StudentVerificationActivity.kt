@@ -25,6 +25,7 @@ class StudentVerificationActivity : AppCompatActivity() {
     private var transcriptUri: Uri? = null
     private var transcriptMimeType = ""
     private var studentDocumentCameraUri: Uri? = null
+    private var studentDocumentUri: Uri? = null
 
     private val transcriptPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -81,12 +82,16 @@ class StudentVerificationActivity : AppCompatActivity() {
         val barcode = findViewById<TextInputEditText>(R.id.etVerificationBarcode)
             .text?.toString()?.trim().orEmpty()
         val uri = transcriptUri
+        val evidenceUri = studentDocumentUri
         findViewById<TextInputLayout>(R.id.tilVerificationBarcode).error =
             if (barcode.isBlank()) getString(R.string.verification_barcode_required_short) else null
-        if (barcode.isBlank() || uri == null) {
+        if (barcode.isBlank() || uri == null || evidenceUri == null) {
             if (barcode.isBlank()) showManualBarcodeEntry()
             if (uri == null) {
                 Toast.makeText(this, R.string.verification_transcript_required_short, Toast.LENGTH_LONG).show()
+            }
+            if (evidenceUri == null) {
+                Toast.makeText(this, R.string.student_document_required, Toast.LENGTH_LONG).show()
             }
             return
         }
@@ -104,6 +109,11 @@ class StudentVerificationActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.invalid_transcript, Toast.LENGTH_LONG).show()
             return
         }
+        val studentDocument = StudentDocumentEvidence.prepare(this, evidenceUri)
+        if (studentDocument == null) {
+            Toast.makeText(this, R.string.student_document_invalid, Toast.LENGTH_LONG).show()
+            return
+        }
 
         val button = findViewById<MaterialButton>(R.id.btnSubmitStudentVerification)
         button.isEnabled = false
@@ -112,6 +122,9 @@ class StudentVerificationActivity : AppCompatActivity() {
         val verification = hashMapOf(
             "authorUid" to user.uid,
             "studentBarcodeHash" to sha256(barcode),
+            "studentDocumentBase64" to Base64.encodeToString(studentDocument.bytes, Base64.NO_WRAP),
+            "studentDocumentContentType" to studentDocument.contentType,
+            "studentDocumentSizeBytes" to studentDocument.bytes.size,
             "transcriptBase64" to Base64.encodeToString(bytes, Base64.NO_WRAP),
             "transcriptContentType" to transcriptMimeType,
             "transcriptSizeBytes" to bytes.size,
@@ -175,6 +188,7 @@ class StudentVerificationActivity : AppCompatActivity() {
     }
 
     private fun scanStudentDocument(uri: Uri) {
+        studentDocumentUri = uri
         setStudentDocumentButtonsEnabled(false)
         Toast.makeText(this, R.string.student_document_scanning, Toast.LENGTH_SHORT).show()
         StudentDocumentBarcodeReader.scan(

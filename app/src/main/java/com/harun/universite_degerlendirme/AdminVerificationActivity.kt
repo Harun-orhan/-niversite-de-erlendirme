@@ -92,8 +92,26 @@ class AdminVerificationActivity : AppCompatActivity() {
         content.addView(details)
         loadStudentProfile(document.getString("authorUid"), details, document)
 
-        val viewButton = actionButton(R.string.admin_view_document).apply {
-            setOnClickListener { openDocument(document) }
+        val viewStudentDocumentButton = actionButton(R.string.admin_view_student_document).apply {
+            isEnabled = !document.getString("studentDocumentBase64").isNullOrBlank()
+            setOnClickListener {
+                openDocument(
+                    document,
+                    "studentDocumentBase64",
+                    "studentDocumentContentType",
+                    "student_document",
+                )
+            }
+        }
+        val viewTranscriptButton = actionButton(R.string.admin_view_transcript).apply {
+            setOnClickListener {
+                openDocument(
+                    document,
+                    "transcriptBase64",
+                    "transcriptContentType",
+                    "transcript",
+                )
+            }
         }
         val approveButton = actionButton(R.string.admin_approve).apply {
             setOnClickListener { review(document, "approved", card) }
@@ -101,7 +119,8 @@ class AdminVerificationActivity : AppCompatActivity() {
         val rejectButton = actionButton(R.string.admin_reject).apply {
             setOnClickListener { review(document, "rejected", card) }
         }
-        content.addView(viewButton)
+        content.addView(viewStudentDocumentButton)
+        content.addView(viewTranscriptButton)
         content.addView(approveButton)
         content.addView(rejectButton)
         card.addView(content)
@@ -124,9 +143,14 @@ class AdminVerificationActivity : AppCompatActivity() {
         }
     }
 
-    private fun openDocument(document: DocumentSnapshot) {
-        val encoded = document.getString("transcriptBase64") ?: return
-        val mimeType = document.getString("transcriptContentType") ?: return
+    private fun openDocument(
+        document: DocumentSnapshot,
+        contentField: String,
+        typeField: String,
+        filePrefix: String,
+    ) {
+        val encoded = document.getString(contentField) ?: return
+        val mimeType = document.getString(typeField) ?: return
         runCatching {
             val extension = when (mimeType) {
                 "application/pdf" -> "pdf"
@@ -135,7 +159,7 @@ class AdminVerificationActivity : AppCompatActivity() {
                 else -> "bin"
             }
             val directory = File(cacheDir, "admin_documents").apply { mkdirs() }
-            val file = File(directory, "transcript_${document.id.take(12)}.$extension")
+            val file = File(directory, "${filePrefix}_${document.id.take(12)}.$extension")
             file.writeBytes(Base64.decode(encoded, Base64.DEFAULT))
             val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             startActivity(

@@ -145,7 +145,9 @@ class CourseDetailActivity : AppCompatActivity() {
                     reviews.size
                 )
                 val latestComment = reviews.firstNotNullOfOrNull {
-                    it.getString("comment")?.takeIf(String::isNotBlank)
+                    it.getString("comment")?.takeIf { value ->
+                        value.isNotBlank() && !CommentModeration.containsProhibitedLanguage(value)
+                    }
                 }
                 comment.text = latestComment?.let { "“$it”\n\n— Doğrulanmış öğrenci" }.orEmpty()
                 comment.visibility = if (latestComment == null) {

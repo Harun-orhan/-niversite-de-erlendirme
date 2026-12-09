@@ -344,7 +344,9 @@ class UniversitySearchActivity : AppCompatActivity() {
                     reviews.size
                 )
                 val latestComments = reviews.mapNotNull { document ->
-                    document.getString("comment")?.takeIf(String::isNotBlank)
+                    document.getString("comment")?.takeIf { value ->
+                        value.isNotBlank() && !CommentModeration.containsProhibitedLanguage(value)
+                    }
                 }.take(3)
                 comments.text = latestComments.joinToString("\n\n") {
                     "“$it”\n— Doğrulanmış öğrenci"

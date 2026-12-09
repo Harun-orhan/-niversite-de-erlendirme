@@ -213,6 +213,7 @@
     <string name="login_required_for_review">Sign in to submit a review.</string>
     <string name="review_scores_required">Give the instructor and course a rating from 1 to 5.</string>
     <string name="review_comment_too_long">The comment can contain at most 500 characters.</string>
+    <string name="comment_prohibited_language">The comment contains profanity or offensive slang. Please revise it.</string>
     <string name="review_average_format">Instructor rating %1$s / 5\nCourse content %2$s / 5\n%3$d reviews</string>
     <string name="selected_university_label">SELECTED UNIVERSITY</string>
     <string name="review_university">Rate university →</string>

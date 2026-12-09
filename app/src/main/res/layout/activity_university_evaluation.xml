@@ -57,6 +57,7 @@
             android:stepSize="1" />
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilUniversityComment"
             style="@style/Widget.PusulAkademi.TextInputLayout"
             android:layout_marginTop="22dp"
             android:hint="@string/university_comment_hint"
