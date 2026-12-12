@@ -10,6 +10,7 @@ class PusulApplication : Application() {
         super.onCreate()
         AppPreferences.apply(this)
         FirebaseApp.initializeApp(this)
+        NotificationRegistrar.createChannel(this)
         val appCheck = FirebaseAppCheck.getInstance()
         appCheck.installAppCheckProviderFactory(
             DebugAppCheckProviderFactory.getInstance()

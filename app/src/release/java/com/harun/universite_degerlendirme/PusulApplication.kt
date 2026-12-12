@@ -10,6 +10,7 @@ class PusulApplication : Application() {
         super.onCreate()
         AppPreferences.apply(this)
         FirebaseApp.initializeApp(this)
+        NotificationRegistrar.createChannel(this)
         FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
             PlayIntegrityAppCheckProviderFactory.getInstance()
         )

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootAnalytics"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/register_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <TextView android:id="@+id/tvBackAnalytics" android:layout_width="wrap_content" android:layout_height="48dp" android:gravity="center_vertical" android:text="@string/profile_back" android:textColor="@color/primary_green" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/analytics_title" android:textColor="@color/register_title" android:textSize="28sp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:layout_marginBottom="18dp" android:text="@string/analytics_subtitle" android:textColor="@color/register_muted" android:textSize="14sp" />
+
+        <com.google.android.material.textfield.TextInputLayout style="@style/Widget.PusulAkademi.TextInputLayout" android:hint="@string/analytics_entity" app:endIconMode="dropdown_menu">
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/etAnalyticsEntity" style="@style/Widget.PusulAkademi.TextInputEditText" android:inputType="none" android:singleLine="true" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView android:id="@+id/tvAnalyticsSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/bg_mint_card" android:padding="16dp" android:text="@string/search_loading" android:textColor="@color/primary_green" android:textSize="17sp" android:textStyle="bold" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="@string/analytics_distribution" android:textColor="@color/register_title" android:textSize="19sp" android:textStyle="bold" />
+        <com.harun.universite_degerlendirme.RatingDistributionView android:id="@+id/ratingDistribution" android:layout_width="match_parent" android:layout_height="250dp" android:layout_marginTop="8dp" android:background="@drawable/bg_card" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="@string/analytics_trend" android:textColor="@color/register_title" android:textSize="19sp" android:textStyle="bold" />
+        <com.harun.universite_degerlendirme.RatingTrendView android:id="@+id/ratingTrend" android:layout_width="match_parent" android:layout_height="240dp" android:layout_marginTop="8dp" android:background="@drawable/bg_card" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="@string/analytics_top_reviewed" android:textColor="@color/register_title" android:textSize="19sp" android:textStyle="bold" />
+        <TextView android:id="@+id/tvTopReviewed" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_card" android:padding="16dp" android:textColor="@color/register_title" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="@string/analytics_top_rated" android:textColor="@color/register_title" android:textSize="19sp" android:textStyle="bold" />
+        <TextView android:id="@+id/tvTopRated" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="24dp" android:background="@drawable/bg_card" android:padding="16dp" android:textColor="@color/register_title" />
+    </LinearLayout>
+</ScrollView>

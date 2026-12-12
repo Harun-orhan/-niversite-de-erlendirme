@@ -62,9 +62,7 @@ class DiscoverActivity : AppCompatActivity() {
             openSearch(searchInput.text?.toString().orEmpty())
             true
         }
-        findViewById<TextView>(R.id.tvPopularUniversity).setOnClickListener {
-            openSearch(getString(R.string.sample_university))
-        }
+        showPopularSearches(emptyList(), loading = true)
         findViewById<MaterialButton>(R.id.btnStudentVerification).setOnClickListener {
             startActivity(Intent(this, StudentVerificationActivity::class.java))
         }
@@ -74,6 +72,14 @@ class DiscoverActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnProfile).setOnClickListener {
             startActivity(Intent(this, ProfileActivity::class.java))
         }
+        findViewById<MaterialButton>(R.id.btnAdvancedSearch).setOnClickListener {
+            startActivity(Intent(this, AdvancedSearchActivity::class.java))
+        }
+        findViewById<MaterialButton>(R.id.btnAnalytics).setOnClickListener {
+            startActivity(Intent(this, AnalyticsActivity::class.java))
+        }
+        NotificationRegistrar.requestPermissionIfNeeded(this)
+        NotificationRegistrar.registerCurrentToken()
     }
 
     private fun refreshSessionState() {
@@ -198,7 +204,12 @@ class DiscoverActivity : AppCompatActivity() {
     }
 
     override fun onStart() { super.onStart(); mapView.onStart() }
-    override fun onResume() { super.onResume(); mapView.onResume(); refreshSessionState() }
+    override fun onResume() {
+        super.onResume()
+        mapView.onResume()
+        refreshSessionState()
+        SearchPopularityTracker.loadTop { items -> showPopularSearches(items) }
+    }
     override fun onPause() { mapView.onPause(); super.onPause() }
     override fun onStop() { mapView.onStop(); super.onStop() }
     override fun onLowMemory() { super.onLowMemory(); mapView.onLowMemory() }
@@ -206,5 +217,60 @@ class DiscoverActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         mapView.onSaveInstanceState(outState)
+    }
+
+    private fun showPopularSearches(items: List<PopularSearchItem>, loading: Boolean = false) {
+        val views = listOf(
+            findViewById<TextView>(R.id.tvPopularSearch1),
+            findViewById<TextView>(R.id.tvPopularSearch2),
+            findViewById<TextView>(R.id.tvPopularSearch3)
+        )
+        if (loading) {
+            views.first().apply {
+                visibility = View.VISIBLE
+                setText(R.string.popular_loading)
+                setOnClickListener(null)
+            }
+            views.drop(1).forEach { it.visibility = View.GONE }
+            return
+        }
+        if (items.isEmpty()) {
+            views.first().apply {
+                visibility = View.VISIBLE
+                setText(R.string.popular_empty)
+                setOnClickListener(null)
+            }
+            views.drop(1).forEach { it.visibility = View.GONE }
+            return
+        }
+        views.forEachIndexed { index, view ->
+            val item = items.getOrNull(index)
+            view.visibility = if (item == null) View.GONE else View.VISIBLE
+            if (item != null) {
+                view.text = getString(R.string.popular_rank_item, index + 1, item.title)
+                view.setOnClickListener { openPopularSearch(item) }
+            } else {
+                view.setOnClickListener(null)
+            }
+        }
+    }
+
+    private fun openPopularSearch(item: PopularSearchItem) {
+        when (item.type) {
+            PopularSearchItem.Type.UNIVERSITY -> openSearch(item.university)
+            PopularSearchItem.Type.INSTRUCTOR -> startActivity(
+                Intent(this, AdvancedSearchActivity::class.java)
+                    .putExtra(AdvancedSearchActivity.EXTRA_QUERY, item.instructor.ifBlank { item.title })
+            )
+            PopularSearchItem.Type.COURSE -> startActivity(
+                Intent(this, CourseDetailActivity::class.java)
+                    .putExtra(CourseDetailActivity.EXTRA_COURSE_CODE, item.courseCode)
+                    .putExtra(CourseDetailActivity.EXTRA_COURSE_TITLE, item.courseTitle)
+                    .putExtra(CourseDetailActivity.EXTRA_INSTRUCTOR, item.instructor)
+                    .putExtra(CourseDetailActivity.EXTRA_TERM, item.term)
+                    .putExtra(CourseDetailActivity.EXTRA_UNIVERSITY, item.university)
+                    .putExtra(CourseDetailActivity.EXTRA_DEPARTMENT, item.department)
+            )
+        }
     }
 }

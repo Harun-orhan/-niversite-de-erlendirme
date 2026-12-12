@@ -34,6 +34,7 @@ Thumbs.db
 
 # Log files
 *.log
+functions/node_modules/
 
 # Temporary files
 *.tmp

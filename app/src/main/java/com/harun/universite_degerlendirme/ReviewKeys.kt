@@ -23,6 +23,9 @@ object ReviewKeys {
 
     fun emailHash(email: String): String = sha256(email)
 
+    fun searchPopularityKey(type: String, identityKey: String): String =
+        sha256("$type|$identityKey")
+
     fun correctionCourseKey(
         university: String,
         department: String,

@@ -211,6 +211,64 @@ service cloud.firestore {
                     && request.resource.data.createdAt == request.time;
     }
 
+    match /notificationTokens/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow list: if false;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null
+                            && request.auth.uid == userId
+                            && request.resource.data.keys().hasOnly([
+                              'ownerUid', 'token', 'platform', 'updatedAt'
+                            ])
+                            && request.resource.data.ownerUid == userId
+                            && request.resource.data.token is string
+                            && request.resource.data.token.size() > 20
+                            && request.resource.data.token.size() <= 4096
+                            && request.resource.data.platform == 'android'
+                            && request.resource.data.updatedAt == request.time;
+    }
+
+    match /searchPopularity/{searchId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly([
+                      'type', 'identityKey', 'title', 'university', 'department',
+                      'courseCode', 'courseTitle', 'instructor', 'term',
+                      'count', 'lastSearchedAt'
+                    ])
+                    && request.resource.data.type in ['university', 'course', 'instructor']
+                    && request.resource.data.identityKey is string
+                    && request.resource.data.identityKey.size() > 0
+                    && request.resource.data.identityKey.size() <= 600
+                    && searchId == hashing.sha256((
+                      request.resource.data.type + '|' + request.resource.data.identityKey
+                    )).toHexString().lower()
+                    && request.resource.data.title is string
+                    && request.resource.data.title.size() > 0
+                    && request.resource.data.title.size() <= 240
+                    && request.resource.data.university is string
+                    && request.resource.data.university.size() <= 160
+                    && request.resource.data.department is string
+                    && request.resource.data.department.size() <= 160
+                    && request.resource.data.courseCode is string
+                    && request.resource.data.courseCode.size() <= 40
+                    && request.resource.data.courseTitle is string
+                    && request.resource.data.courseTitle.size() <= 160
+                    && request.resource.data.instructor is string
+                    && request.resource.data.instructor.size() <= 160
+                    && request.resource.data.term is string
+                    && request.resource.data.term.size() <= 80
+                    && request.resource.data.count == 1
+                    && request.resource.data.lastSearchedAt == request.time;
+      allow update: if request.auth != null
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'count', 'lastSearchedAt'
+                    ])
+                    && request.resource.data.count == resource.data.count + 1
+                    && request.resource.data.lastSearchedAt == request.time;
+      allow delete: if false;
+    }
+
     match /universities/{universityId} {
       allow read: if request.auth != null;
       allow write: if false;

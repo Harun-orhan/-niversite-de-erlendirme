@@ -233,12 +233,14 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun logout() {
-        auth.signOut()
-        startActivity(
-            Intent(this, LoginActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        )
-        finish()
+        NotificationRegistrar.unregisterCurrentToken {
+            auth.signOut()
+            startActivity(
+                Intent(this, LoginActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            )
+            finish()
+        }
     }
 
     private fun initials(name: String, surname: String): String = listOf(name, surname)

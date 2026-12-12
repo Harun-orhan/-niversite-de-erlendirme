@@ -45,3 +45,23 @@ Firestore Console'da `systemConfig/transcriptUploads` belgesini oluşturun ve
 
 Aynı belgede `monthlyLimit` alanını Number olarak `1` ile `2000` arasında
 ayarlayabilirsiniz. Alan yoksa güvenli varsayılan olan `2000` kullanılır.
+
+## FCM bildirim kurulumu
+
+Uygulama, oturum açan kullanıcının FCM cihaz anahtarını yalnızca kendisinin
+yazabildiği `notificationTokens/{uid}` belgesinde saklar. Öğrenci belgesi
+onaylandığında ve yeni değerlendirme yayımlandığında `functions/index.js`
+içindeki tetikleyiciler ilgili kullanıcıya bildirim gönderir.
+
+1. Firebase projesini Blaze planına yükseltin. Cloud Functions dağıtımı için bu gereklidir.
+2. Proje kökünde `npm --prefix functions install` komutunu çalıştırın.
+3. Önce güvenlik kurallarını yayınlayın:
+   `firebase deploy --only firestore:rules`
+4. Ardından bildirim fonksiyonlarını yayınlayın:
+   `firebase deploy --only functions`
+5. Android 13 ve üzerinde uygulama ilk açılışta bildirim izni ister. İzin verilmezse
+   uygulama çalışmaya devam eder ancak sistem bildirimi gösterilmez.
+
+Fonksiyonlar dağıtılmadan istatistik ve gelişmiş arama çalışır; yalnızca uzaktan
+bildirim gönderimi devreye girmez. FCM anahtarı veya servis hesabı uygulama koduna
+eklenmez ve Git'e yüklenmez.

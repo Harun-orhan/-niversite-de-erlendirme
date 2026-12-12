@@ -211,6 +211,7 @@ class UniversitySearchActivity : AppCompatActivity() {
         selectedDepartmentInfo = department
         selectedUniversity = entry.name
         selectedDepartment = department.name
+        SearchPopularityTracker.recordUniversity(entry.name)
         universityLayout.error = null
         departmentLayout.error = null
         findViewById<TextView>(R.id.tvSelectedUniversity).text = entry.name

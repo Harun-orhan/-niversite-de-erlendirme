@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".PusulApplication"
@@ -40,6 +41,16 @@
         <activity android:name=".AcademicProfileChangeActivity" android:exported="false" />
         <activity android:name=".UniversityEvaluationActivity" android:exported="false" />
         <activity android:name=".AdminVerificationActivity" android:exported="false" />
+        <activity android:name=".AnalyticsActivity" android:exported="false" />
+        <activity android:name=".AdvancedSearchActivity" android:exported="false" />
+
+        <service
+            android:name=".PusulMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"
