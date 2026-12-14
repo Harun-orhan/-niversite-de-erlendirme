@@ -39,6 +39,9 @@ class ProfileActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnProfilePasswordReset).setOnClickListener {
             sendPasswordReset()
         }
+        findViewById<MaterialButton>(R.id.btnPrivacyPolicy).setOnClickListener {
+            AppLinks.openPrivacyPolicy(this)
+        }
         findViewById<MaterialButton>(R.id.btnLogout).setOnClickListener { logout() }
         setupSettings()
         loadProfile()

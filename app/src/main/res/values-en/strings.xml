@@ -376,4 +376,12 @@
     <string name="notification_default_title">PusulAkademi</string>
     <string name="notification_verification_approved">Your student document was approved.</string>
     <string name="notification_review_published">Your review was published.</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="privacy_policy_open_failed">The privacy policy could not be opened on this device.</string>
+    <string name="update_available_title">New version available</string>
+    <string name="update_available_message">A new version of PusulAkademi is ready on Google Play. Would you like to update?</string>
+    <string name="update_on_google_play">Update on Google Play</string>
+    <string name="update_later">Later</string>
+    <string name="update_not_completed">The update was not completed. You can try again later.</string>
+    <string name="update_start_failed">The Google Play update screen could not be opened.</string>
 </resources>

@@ -376,4 +376,12 @@
     <string name="notification_default_title">PusulAkademi</string>
     <string name="notification_verification_approved">Öğrenci belgen onaylandı.</string>
     <string name="notification_review_published">Değerlendirmen yayınlandı.</string>
+    <string name="privacy_policy">Gizlilik Politikası</string>
+    <string name="privacy_policy_open_failed">Gizlilik politikası bu cihazda açılamadı.</string>
+    <string name="update_available_title">Yeni sürüm mevcut</string>
+    <string name="update_available_message">PusulAkademi’nin yeni sürümü Google Play’de hazır. Güncellemek ister misiniz?</string>
+    <string name="update_on_google_play">Google Play’de güncelle</string>
+    <string name="update_later">Daha sonra</string>
+    <string name="update_not_completed">Güncelleme tamamlanmadı. Daha sonra yeniden deneyebilirsiniz.</string>
+    <string name="update_start_failed">Google Play güncelleme ekranı açılamadı.</string>
 </resources>

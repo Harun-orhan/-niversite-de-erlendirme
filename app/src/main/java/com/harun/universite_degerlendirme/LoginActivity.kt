@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.util.Patterns
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
@@ -14,10 +15,20 @@ import com.google.android.material.textfield.TextInputLayout
 
 class LoginActivity : AppCompatActivity() {
     private val attemptLimiter by lazy { LoginAttemptLimiter(this) }
+    private lateinit var inAppUpdateCoordinator: InAppUpdateCoordinator
+    private val updateFlowLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        if (result.resultCode != RESULT_OK) {
+            Toast.makeText(this, R.string.update_not_completed, Toast.LENGTH_LONG).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
+        inAppUpdateCoordinator = InAppUpdateCoordinator(this, updateFlowLauncher)
+        inAppUpdateCoordinator.checkForUpdate()
 
         intent.getStringExtra("registered_email")?.let {
             findViewById<TextInputEditText>(R.id.etLoginEmail).setText(it)
@@ -34,7 +45,17 @@ class LoginActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvForgotPassword).setOnClickListener {
             sendPasswordResetEmail()
         }
+        findViewById<TextView>(R.id.tvPrivacyPolicy).setOnClickListener {
+            AppLinks.openPrivacyPolicy(this)
+        }
         findViewById<MaterialButton>(R.id.btnLogin).setOnClickListener { login() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::inAppUpdateCoordinator.isInitialized) {
+            inAppUpdateCoordinator.resumeInterruptedUpdate()
+        }
     }
 
     private fun login() {
