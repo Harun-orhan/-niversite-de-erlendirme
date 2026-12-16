@@ -26,8 +26,10 @@ import java.util.Locale
 
 class DiscoverActivity : AppCompatActivity() {
     private lateinit var mapView: MapView
+    private lateinit var connectivityMonitor: ConnectivityMonitor
     private var map: MapLibreMap? = null
     private var universityMarker: Marker? = null
+    private var lastOnlineState: Boolean? = null
 
     private val universitySearchLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -43,6 +45,9 @@ class DiscoverActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(this)
         setContentView(R.layout.activity_discover)
+        connectivityMonitor = ConnectivityMonitor(this) { online ->
+            runOnUiThread { updateConnectivityUi(online) }
+        }
 
         mapView = findViewById(R.id.turkeyMap)
         mapView.onCreate(savedInstanceState)
@@ -63,6 +68,9 @@ class DiscoverActivity : AppCompatActivity() {
             true
         }
         showPopularSearches(emptyList(), loading = true)
+        findViewById<MaterialButton>(R.id.btnRetryConnection).setOnClickListener {
+            retryOnlineContent()
+        }
         findViewById<MaterialButton>(R.id.btnStudentVerification).setOnClickListener {
             startActivity(Intent(this, StudentVerificationActivity::class.java))
         }
@@ -73,10 +81,10 @@ class DiscoverActivity : AppCompatActivity() {
             startActivity(Intent(this, ProfileActivity::class.java))
         }
         findViewById<MaterialButton>(R.id.btnAdvancedSearch).setOnClickListener {
-            startActivity(Intent(this, AdvancedSearchActivity::class.java))
+            openOnlineFeature(Intent(this, AdvancedSearchActivity::class.java))
         }
         findViewById<MaterialButton>(R.id.btnAnalytics).setOnClickListener {
-            startActivity(Intent(this, AnalyticsActivity::class.java))
+            openOnlineFeature(Intent(this, AnalyticsActivity::class.java))
         }
         NotificationRegistrar.requestPermissionIfNeeded(this)
         NotificationRegistrar.registerCurrentToken()
@@ -161,6 +169,10 @@ class DiscoverActivity : AppCompatActivity() {
     }
 
     private fun locateUniversity(universityName: String) {
+        if (!connectivityMonitor.isOnline()) {
+            Toast.makeText(this, R.string.offline_map_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
         if (!Geocoder.isPresent()) {
             Toast.makeText(this, R.string.map_location_unavailable, Toast.LENGTH_LONG).show()
             return
@@ -203,15 +215,26 @@ class DiscoverActivity : AppCompatActivity() {
         universityMarker?.showInfoWindow(currentMap, mapView)
     }
 
-    override fun onStart() { super.onStart(); mapView.onStart() }
+    override fun onStart() {
+        super.onStart()
+        mapView.onStart()
+        connectivityMonitor.start()
+    }
     override fun onResume() {
         super.onResume()
         mapView.onResume()
-        refreshSessionState()
-        SearchPopularityTracker.loadTop { items -> showPopularSearches(items) }
+        if (connectivityMonitor.isOnline()) {
+            refreshOnlineContent()
+        } else {
+            showPopularSearches(emptyList(), offline = true)
+        }
     }
     override fun onPause() { mapView.onPause(); super.onPause() }
-    override fun onStop() { mapView.onStop(); super.onStop() }
+    override fun onStop() {
+        connectivityMonitor.stop()
+        mapView.onStop()
+        super.onStop()
+    }
     override fun onLowMemory() { super.onLowMemory(); mapView.onLowMemory() }
     override fun onDestroy() { mapView.onDestroy(); super.onDestroy() }
     override fun onSaveInstanceState(outState: Bundle) {
@@ -219,16 +242,20 @@ class DiscoverActivity : AppCompatActivity() {
         mapView.onSaveInstanceState(outState)
     }
 
-    private fun showPopularSearches(items: List<PopularSearchItem>, loading: Boolean = false) {
+    private fun showPopularSearches(
+        items: List<PopularSearchItem>,
+        loading: Boolean = false,
+        offline: Boolean = false
+    ) {
         val views = listOf(
             findViewById<TextView>(R.id.tvPopularSearch1),
             findViewById<TextView>(R.id.tvPopularSearch2),
             findViewById<TextView>(R.id.tvPopularSearch3)
         )
-        if (loading) {
+        if (loading || offline) {
             views.first().apply {
                 visibility = View.VISIBLE
-                setText(R.string.popular_loading)
+                setText(if (offline) R.string.popular_offline else R.string.popular_loading)
                 setOnClickListener(null)
             }
             views.drop(1).forEach { it.visibility = View.GONE }
@@ -252,6 +279,44 @@ class DiscoverActivity : AppCompatActivity() {
             } else {
                 view.setOnClickListener(null)
             }
+        }
+    }
+
+    private fun updateConnectivityUi(online: Boolean) {
+        if (isFinishing || isDestroyed) return
+        findViewById<View>(R.id.offlineBanner).visibility = if (online) View.GONE else View.VISIBLE
+        val shouldRefresh = OfflineUiPolicy.shouldRefresh(lastOnlineState, online)
+        lastOnlineState = online
+        if (shouldRefresh) {
+            Toast.makeText(this, R.string.connection_restored, Toast.LENGTH_SHORT).show()
+            refreshOnlineContent(showLoading = true)
+        } else if (!online) {
+            showPopularSearches(emptyList(), offline = true)
+        }
+    }
+
+    private fun retryOnlineContent() {
+        connectivityMonitor.refresh()
+        if (connectivityMonitor.isOnline()) {
+            refreshOnlineContent(showLoading = true)
+        } else {
+            Toast.makeText(this, R.string.still_offline, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun refreshOnlineContent(showLoading: Boolean = false) {
+        if (showLoading) showPopularSearches(emptyList(), loading = true)
+        refreshSessionState()
+        SearchPopularityTracker.loadTop { items ->
+            runOnUiThread { showPopularSearches(items) }
+        }
+    }
+
+    private fun openOnlineFeature(intent: Intent) {
+        if (OfflineUiPolicy.canOpenOnlineFeature(connectivityMonitor.isOnline())) {
+            startActivity(intent)
+        } else {
+            Toast.makeText(this, R.string.online_feature_required, Toast.LENGTH_LONG).show()
         }
     }
 

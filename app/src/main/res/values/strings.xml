@@ -384,4 +384,12 @@
     <string name="update_later">Daha sonra</string>
     <string name="update_not_completed">Güncelleme tamamlanmadı. Daha sonra yeniden deneyebilirsiniz.</string>
     <string name="update_start_failed">Google Play güncelleme ekranı açılamadı.</string>
+    <string name="offline_title">Çevrimdışısınız</string>
+    <string name="offline_description">Yerel üniversite ve ders kataloğunu kullanabilirsiniz. Çevrimiçi bilgiler bağlantı gelince yenilenir.</string>
+    <string name="retry_connection">Yeniden dene</string>
+    <string name="still_offline">İnternet bağlantısı hâlâ kullanılamıyor.</string>
+    <string name="connection_restored">Bağlantı yeniden kuruldu. Bilgiler yenileniyor.</string>
+    <string name="online_feature_required">Bu özellik için internet bağlantısı gerekiyor. Yerel ders kataloğunu kullanmaya devam edebilirsiniz.</string>
+    <string name="offline_map_unavailable">Haritada üniversite aramak için internet bağlantısı gerekiyor.</string>
+    <string name="popular_offline">Popüler aramalar bağlantı kurulduğunda gösterilecek.</string>
 </resources>

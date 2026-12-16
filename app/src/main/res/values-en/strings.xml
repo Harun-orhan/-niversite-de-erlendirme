@@ -384,4 +384,12 @@
     <string name="update_later">Later</string>
     <string name="update_not_completed">The update was not completed. You can try again later.</string>
     <string name="update_start_failed">The Google Play update screen could not be opened.</string>
+    <string name="offline_title">You are offline</string>
+    <string name="offline_description">You can use the local university and course catalogue. Online information will refresh when the connection returns.</string>
+    <string name="retry_connection">Retry</string>
+    <string name="still_offline">The internet connection is still unavailable.</string>
+    <string name="connection_restored">Connection restored. Refreshing information.</string>
+    <string name="online_feature_required">This feature requires an internet connection. You can continue using the local course catalogue.</string>
+    <string name="offline_map_unavailable">An internet connection is required to locate a university on the map.</string>
+    <string name="popular_offline">Popular searches will appear when a connection is available.</string>
 </resources>
