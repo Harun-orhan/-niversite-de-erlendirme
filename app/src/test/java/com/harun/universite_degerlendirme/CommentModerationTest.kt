@@ -28,4 +28,20 @@ class CommentModerationTest {
     fun englishProfanityIsBlocked() {
         assertTrue(CommentModeration.containsProhibitedLanguage("This is fucking terrible."))
     }
+
+    @Test
+    fun repeatedAndPromotionalSpamIsBlocked() {
+        assertTrue(CommentModeration.looksLikeSpam("harika harika harika harika harika harika"))
+        assertTrue(CommentModeration.looksLikeSpam("Ücretsiz takipçi için https://a.com adresine gir"))
+        assertTrue(CommentModeration.looksLikeSpam("https://a.com https://b.net"))
+    }
+
+    @Test
+    fun ordinaryDetailedReviewIsNotSpam() {
+        assertFalse(
+            CommentModeration.looksLikeSpam(
+                "Dersin kaynakları yeterliydi ancak sınav kapsamı dönem başında daha açık anlatılabilirdi."
+            )
+        )
+    }
 }

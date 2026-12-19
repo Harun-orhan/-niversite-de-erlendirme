@@ -4,6 +4,11 @@ import java.text.Normalizer
 import java.util.Locale
 
 object CommentModeration {
+    enum class Violation {
+        PROHIBITED_LANGUAGE,
+        SPAM,
+    }
+
     private val exactBlockedTokens = setOf(
         "amk", "aq", "oc", "pic", "bok",
     )
@@ -29,6 +34,41 @@ object CommentModeration {
         return blockedRoots.any { root ->
             tokens.any { token -> token.startsWith(root) } || compact.contains(root)
         }
+    }
+
+    fun findViolation(comment: String): Violation? {
+        if (containsProhibitedLanguage(comment)) return Violation.PROHIBITED_LANGUAGE
+        if (looksLikeSpam(comment)) return Violation.SPAM
+        return null
+    }
+
+    fun looksLikeSpam(comment: String): Boolean {
+        if (comment.isBlank()) return false
+        val normalized = normalize(comment)
+        val tokens = normalized.split(Regex("[^a-z0-9]+"))
+            .filter(String::isNotBlank)
+        if (tokens.isEmpty()) return false
+
+        val linkCount = Regex("(?i)(https?://|www\\.|\\b[a-z0-9-]+\\.(com|net|org|xyz|top)\\b)")
+            .findAll(comment)
+            .count()
+        if (linkCount >= 2) return true
+
+        val promotionalWords = setOf(
+            "whatsapp", "telegram", "indirim", "kampanya", "kazanc",
+            "takipci", "reklam", "satilik", "ucretsiz", "dm",
+        )
+        if (linkCount == 1 && tokens.any(promotionalWords::contains)) return true
+
+        val repeatedTokenCount = tokens.groupingBy { it }.eachCount().values.maxOrNull() ?: 0
+        if (tokens.size >= 6 && repeatedTokenCount >= 5) return true
+
+        if (tokens.size >= 12) {
+            val uniqueRatio = tokens.toSet().size.toDouble() / tokens.size
+            if (uniqueRatio < 0.25) return true
+        }
+
+        return Regex("(?i)(.)\\1{9,}").containsMatchIn(comment)
     }
 
     private fun normalize(value: String): String {

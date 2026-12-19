@@ -217,6 +217,7 @@
     <string name="review_scores_required">Hoca ve ders için 1–5 arasında puan verin.</string>
     <string name="review_comment_too_long">Yorum en fazla 500 karakter olabilir.</string>
     <string name="comment_prohibited_language">Yorumda küfür/argo bulunuyor, düzeltin.</string>
+    <string name="comment_spam_detected">Yorum tekrarlı veya reklam amaçlı spam içeriyor. Lütfen düzeltin.</string>
     <string name="review_average_format">Hoca puanı %1$s / 5\nDers içeriği %2$s / 5\n%3$d değerlendirme</string>
     <string name="selected_university_label">SEÇİLEN ÜNİVERSİTE</string>
     <string name="review_university">Üniversiteyi değerlendir →</string>

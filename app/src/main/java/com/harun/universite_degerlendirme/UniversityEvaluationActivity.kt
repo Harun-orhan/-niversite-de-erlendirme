@@ -52,10 +52,15 @@ class UniversityEvaluationActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.error_invalid_text, Toast.LENGTH_LONG).show()
             return
         }
-        if (CommentModeration.containsProhibitedLanguage(comment)) {
-            commentLayout.error = getString(R.string.comment_prohibited_language)
+        val moderationViolation = CommentModeration.findViolation(comment)
+        if (moderationViolation != null) {
+            val message = when (moderationViolation) {
+                CommentModeration.Violation.PROHIBITED_LANGUAGE -> R.string.comment_prohibited_language
+                CommentModeration.Violation.SPAM -> R.string.comment_spam_detected
+            }
+            commentLayout.error = getString(message)
             findViewById<TextInputEditText>(R.id.etUniversityComment).requestFocus()
-            Toast.makeText(this, R.string.comment_prohibited_language, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
             return
         }
 
